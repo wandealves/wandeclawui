@@ -1,0 +1,52 @@
+{% load linkedin_tags %}{% linkedin_configured as configured %}{% linkedin_max_length as max_length %}
+<article class="draft card status-{{ draft.status }}" id="draft-{{ draft.pk }}">
+  <div class="card-body py-2">
+    <header class="d-flex align-items-center justify-content-between gap-2">
+      <span class="badge text-bg-primary"><i class="bi bi-linkedin"></i> post do LinkedIn · {{ draft.get_status_display }}</span>
+      <small class="{% if draft.too_long %}text-danger fw-semibold{% else %}text-body-secondary{% endif %}">{{ draft.text|length }}/{{ max_length }}</small>
+    </header>
+
+    {% if editing %}
+    <form class="draft-edit" hx-post="{% url 'linkedin:edit' draft.pk %}" hx-target="closest .draft" hx-swap="outerHTML">
+      <textarea class="form-control my-2" name="text" rows="10" aria-label="Texto do post">{{ draft.text }}</textarea>
+      <div class="draft-actions d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-sm btn-primary">Salvar</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" hx-get="{% url 'linkedin:card' draft.pk %}"
+                hx-target="closest .draft" hx-swap="outerHTML">Descartar alterações</button>
+      </div>
+    </form>
+    {% else %}
+    <div class="draft-text my-2">{{ draft.text }}</div>
+    {% endif %}
+
+    {% if notice %}<p class="text-danger small mb-2">{{ notice }}</p>
+    {% elif draft.error %}<p class="text-danger small mb-2">{{ draft.error }}</p>{% endif %}
+
+    {% if draft.status == 'published' %}
+    <p class="text-success small mb-1"><i class="bi bi-check-circle"></i> Publicado{% if draft.published_at %} em {{ draft.published_at|date:'d/m/Y H:i' }}{% endif %}.
+      {% if draft.post_url %}<a href="{{ draft.post_url }}" target="_blank" rel="noopener">Ver no LinkedIn</a>{% endif %}</p>
+    {% elif draft.status == 'pending' and not editing %}
+    <div class="draft-actions d-flex flex-wrap gap-2">
+      {% if configured and not draft.too_long %}
+      <button type="button" class="btn btn-sm btn-primary" hx-post="{% url 'linkedin:publish' draft.pk %}"
+              hx-target="closest .draft" hx-swap="outerHTML"
+              hx-confirm="Publicar este post no seu perfil do LinkedIn? Ele fica público na hora."
+              hx-disabled-elt="closest .draft-actions">Publicar</button>
+      {% endif %}
+      <button type="button" class="btn btn-sm btn-outline-secondary" hx-get="{% url 'linkedin:edit' draft.pk %}"
+              hx-target="closest .draft" hx-swap="outerHTML">Editar</button>
+      <button type="button" class="btn btn-sm btn-outline-danger" hx-post="{% url 'linkedin:cancel' draft.pk %}"
+              hx-target="closest .draft" hx-swap="outerHTML" hx-disabled-elt="closest .draft-actions">Cancelar</button>
+    </div>
+    {% if not configured %}<p class="text-body-secondary small mt-2 mb-0">Publicação não configurada: defina
+      LINKEDIN_ACCESS_TOKEN e LINKEDIN_PERSON_URN no .env para ver o botão Publicar.</p>{% endif %}
+    {% elif draft.status == 'unknown' %}
+    <div class="draft-actions">
+      <button type="button" class="btn btn-sm btn-outline-warning" hx-post="{% url 'linkedin:release' draft.pk %}"
+              hx-target="closest .draft" hx-swap="outerHTML"
+              hx-confirm="Você conferiu o perfil e o post não saiu? Ele volta a ser rascunho.">
+        Não saiu: voltar a rascunho</button>
+    </div>
+    {% endif %}
+  </div>
+</article>

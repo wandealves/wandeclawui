@@ -1,0 +1,16 @@
+# Harness (Node)
+node_modules/
+dist/
+*.log
+
+# Dados locais compartilhados (banco, backups, arquivos temporários e do agente)
+.env
+data/
+tmp/
+workspace/
+
+# Material da disciplina: só os exemplos, sem banco nem arquivos de IDE
+conhecimento/**/db.sqlite3
+conhecimento/**/.idea/
+conhecimento/**/__pycache__/
+.DS_Store

@@ -1,0 +1,21 @@
+{% extends 'layout_app.html' %}
+{% block titulo %}Status · WandeClaw{% endblock %}
+{% block pagina_titulo %}Status{% endblock %}
+{% block conteudo %}
+<div class="page container-lg py-3">
+  <ul class="list-group">
+    {% for item in items %}
+    <li class="list-group-item d-flex flex-wrap gap-2 align-items-baseline{% if not item.ok %} list-group-item-warning{% endif %}">
+      <i class="bi {% if item.ok %}bi-check-circle-fill text-success{% else %}bi-exclamation-triangle-fill text-warning{% endif %}" aria-hidden="true"></i>
+      <strong class="status-label">{{ item.label }}</strong><span class="text-break">{{ item.detail }}</span>
+    </li>
+    {% endfor %}
+    <li class="list-group-item d-flex flex-wrap gap-2 align-items-baseline{% if not last_backup %} list-group-item-warning{% endif %}">
+      <i class="bi {% if last_backup %}bi-check-circle-fill text-success{% else %}bi-exclamation-triangle-fill text-warning{% endif %}" aria-hidden="true"></i>
+      <strong class="status-label">Último backup</strong><span>{{ last_backup|default:'nenhum (rode manage.py db_maintenance)' }}</span>
+    </li>
+  </ul>
+  <p class="text-body-secondary small mt-3">A configuração vem do <code>.env</code> da raiz do repositório. Depois de
+    alterá-lo, reinicie o servidor e o bot.</p>
+</div>
+{% endblock %}

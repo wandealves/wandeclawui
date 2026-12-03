@@ -1,0 +1,29 @@
+{% extends 'layout_app.html' %}
+{% load render_table from django_tables2 %}
+{% block titulo %}Skills · WandeClaw{% endblock %}
+{% block pagina_titulo %}Skills{% endblock %}
+{% block cabecalho_acoes %}
+  {% if perms.skills.add_skill %}
+  <a class="btn btn-sm btn-primary" href="{% url 'skills:create' %}"><i class="bi bi-plus-lg"></i> Nova skill</a>
+  {% endif %}
+{% endblock %}
+{% block conteudo %}
+<div class="page container-lg py-3">
+  <p class="text-body-secondary">O agente escolhe no máximo uma skill <strong>ativa</strong> por mensagem, pela
+    descrição. Ativas agora: <span class="badge text-bg-success">{{ total_ativas }}</span></p>
+  <form method="get" class="row g-2 mb-3">
+    <div class="col-sm-7">
+      <input type="search" name="q" value="{{ busca }}" class="form-control" placeholder="Buscar por nome ou descrição" aria-label="Buscar">
+    </div>
+    <div class="col-sm-3">
+      <select name="situacao" class="form-select" aria-label="Situação">
+        <option value="">Todas</option>
+        <option value="ativas"{% if situacao == 'ativas' %} selected{% endif %}>Ativas</option>
+        <option value="inativas"{% if situacao == 'inativas' %} selected{% endif %}>Inativas</option>
+      </select>
+    </div>
+    <div class="col-sm-2 d-grid"><button type="submit" class="btn btn-outline-secondary"><i class="bi bi-search"></i> Filtrar</button></div>
+  </form>
+  <div class="table-responsive">{% render_table table %}</div>
+</div>
+{% endblock %}

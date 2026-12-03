@@ -1,0 +1,35 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Página3.html</title>
+</head>
+
+<body>
+    <img src="{% static 'pagina3.png' %}"  width="15%">
+    <p>Colocando Estilos na Página</p>
+    <p>bdpratico\exemplo01\templates\pagina3.html</p>
+    <div>
+        <div>
+            <div>
+                <table>
+                    <th>Nome</th>
+                    <th>eMail</th>
+                    <th>Celular</th>
+                    {% for regs in pessoas %}
+                    <tr>
+                        <td>{{ regs.nome }}</td>
+                        <td>{{ regs.email }}</td>
+                        <td>{{ regs.celular }}</td>
+                    </tr>
+                    {% endfor %}
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

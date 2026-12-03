@@ -1,0 +1,76 @@
+{% load static %}
+{% load bootstrap5 %}
+{% bootstrap_css %}
+{% bootstrap_javascript %}
+{% bootstrap_messages %}
+<!doctype html>
+<html>
+
+<head>
+    <title>Form POST</title>
+</head>
+
+<body>
+    <div class="container">
+        <div class="col-md-12 col-sm-12 col-xs-12">
+            <center>
+                <p>bdpratico\exemplo01\templates\pagina4.html</p>
+                <img src="{% static 'pessoa.png' %}" class="img-fluid" alt="Teste" width="15%">
+                <br>
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="col-md-12 col-sm-12 col-xs-12">
+                        <br>
+                        <div class="row" style="line-height: 1;">
+                            <div class="col-md-1 col-sm-1 col-xs-1"></div>
+                            <div class="col-md-8 col-sm-12 col-xs-12">
+                                <label for="nome">Nome</label>
+                                <input type="text" name="nome" id="nome" placeholder="Digite o nome da pessoa" style="height: 100px; color: cadetblue;">
+                            </div>
+                        </div>
+                        <br>
+                        <div class="row" style="line-height: 1;">
+                            <div class="col-md-1 col-sm-1 col-xs-1"></div>
+                            <div class="col-md-8 col-sm-12 col-xs-12">
+                                <label for="email">eMail</label>
+                                <input type="text" name="email" id="email" placeholder="Digite o eMail da pessoa">
+                            </div>
+                        </div>
+                        <br>
+                        <div class="row" style="line-height: 1;">
+                            <div class="col-md-1 col-sm-1 col-xs-1"></div>
+                            <div class="col-md-4 col-sm-4 col-xs-4">
+                                <label for="celular">Celular</label>
+                                <input type="text" name="celular" id="celular" placehold="Digite o celular da pessoa">
+                            </div>
+                            <div class="col-md-4 col-sm-4 col-xs-4">
+                                <label for="funcao">Função</label>
+                                <input type="text" name="funcao" id="funcao" placehold="Digite a função da pessoa">
+                            </div>
+                        </div>
+                        <br>
+                        <div class="row" style="line-height: 1;">
+                            <div class="col-md-1 col-sm-1 col-xs-1"></div>
+                            <div class="col-md-4 col-sm-4 col-xs-4">
+                                <label for="nascimento">Nascimento</label>
+                                <input type="date" name="nascimento" id="nascimento">
+
+                            </div>
+                            <div class="col-md-1 col-sm-1 col-xs-1"><br><br>
+                                <label for="ativo">Ativo</label>
+                                <input type="checkbox" name="ativo" id="ativo">
+                            </div>
+                            <div class="col-md-1 col-sm-1 col-xs-1"><br><br>
+                            </div>
+                            <div class="col-md-1 col-sm-1 col-xs-1"><br>
+                                <button type="submit" class="btn btn-primary">Salvar</button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </center>
+        </div>
+    </div>
+</body>
+
+</html>

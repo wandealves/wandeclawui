@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% load static django_bootstrap5 %}
+{% block titulo %}Criar conta · WandeClaw{% endblock %}
+{% block corpo %}
+<main class="auth container py-5">
+  <div class="card shadow-sm mx-auto auth-card">
+    <div class="card-body p-4">
+      <div class="text-center mb-3">
+        <img src="{% static 'core/logo.svg' %}" alt="" width="56" height="56">
+        <h1 class="h3 mt-2 mb-0">Criar conta</h1>
+        <p class="text-body-secondary">Cadastre-se para conversar com o WandeClaw.</p>
+      </div>
+      <form method="post" action="{% url 'registrar' %}" novalidate>
+        {% csrf_token %}
+        {% bootstrap_form form %}
+        {% bootstrap_button 'Criar conta' button_type='submit' extra_classes='w-100' %}
+      </form>
+      <p class="text-center text-body-secondary small mt-3 mb-0">Já tem conta? <a href="{% url 'login' %}">Entrar</a></p>
+    </div>
+  </div>
+</main>
+{% endblock %}

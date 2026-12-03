@@ -1,0 +1,55 @@
+{% load static linkedin_tags %}{% pending_drafts request.user as pending %}
+{% with current=request.resolver_match.view_name %}
+<nav id="sidebar" class="sidebar offcanvas-lg offcanvas-start border-end bg-body-tertiary" tabindex="-1"
+     aria-label="Navegação"{% if oob %} hx-swap-oob="true"{% endif %}>
+  <div class="offcanvas-header border-bottom py-2">
+    <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="{% url 'chat:home' %}">
+      <img src="{% static 'core/logo.svg' %}" alt="" width="28" height="28"> WandeClaw</a>
+    <button type="button" class="btn-close d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#sidebar"
+            aria-label="Fechar o menu"></button>
+  </div>
+
+  <div class="offcanvas-body d-flex flex-column gap-2 p-3">
+    <a class="btn btn-primary w-100" href="{% url 'chat:home' %}"><i class="bi bi-plus-lg"></i> Nova conversa</a>
+
+    <p class="sidebar-label mb-0 mt-2">Conversas</p>
+    <div class="conversation-list list-group list-group-flush flex-grow-1 overflow-auto">
+      {% for item in conversations %}
+      <a class="list-group-item list-group-item-action bg-transparent border-0 rounded{% if item.pk == conversation.pk %} active{% endif %}"
+         href="{% url 'chat:detail' item.pk %}"{% if item.pk == conversation.pk %} aria-current="page"{% endif %}>
+        <span class="d-block text-truncate">{{ item.title|default:'Sem título' }}</span>
+        <small class="opacity-75">{{ item.updated_at|date:'d/m H:i' }}</small></a>
+      {% empty %}
+      <p class="text-body-secondary small px-2 mb-0">Nenhuma conversa ainda.</p>
+      {% endfor %}
+    </div>
+
+    <ul class="nav nav-pills flex-column border-top pt-2 gap-1">
+      <li class="nav-item"><a class="nav-link{% if current == 'dashboard:painel' %} active{% endif %}" href="{% url 'dashboard:painel' %}">
+        <i class="bi bi-bar-chart-line"></i> Painel</a></li>
+      {% if perms.skills.view_skill %}
+      <li class="nav-item"><a class="nav-link{% if current|slice:':7' == 'skills:' %} active{% endif %}" href="{% url 'skills:list' %}">
+        <i class="bi bi-lightning-charge"></i> Skills</a></li>
+      {% endif %}
+      <li class="nav-item"><a class="nav-link d-flex align-items-center{% if current == 'linkedin:list' %} active{% endif %}" href="{% url 'linkedin:list' %}">
+        <i class="bi bi-linkedin me-1"></i> Posts do LinkedIn
+        {% if pending %}<span class="badge rounded-pill text-bg-warning ms-auto" title="Rascunhos pendentes">{{ pending }}</span>{% endif %}</a></li>
+      <li class="nav-item"><a class="nav-link{% if current == 'status' %} active{% endif %}" href="{% url 'status' %}">
+        <i class="bi bi-activity"></i> Status</a></li>
+      {% if request.user.is_staff %}
+      <li class="nav-item"><a class="nav-link{% if current == 'settings:page' %} active{% endif %}" href="{% url 'settings:page' %}">
+        <i class="bi bi-gear"></i> Configurações</a></li>
+      <li class="nav-item"><a class="nav-link" href="{% url 'admin:index' %}"><i class="bi bi-shield-lock"></i> Admin</a></li>
+      {% endif %}
+    </ul>
+
+    <div class="d-flex align-items-center gap-2 border-top pt-2">
+      <span class="avatar" aria-hidden="true">{{ request.user.get_username|first|upper }}</span>
+      <span class="flex-grow-1 text-truncate small" title="{{ request.user.get_username }}">{{ request.user.get_username }}</span>
+      <form method="post" action="{% url 'logout' %}" class="m-0">{% csrf_token %}
+        <button type="submit" class="btn btn-sm btn-outline-secondary">Sair</button>
+      </form>
+    </div>
+  </div>
+</nav>
+{% endwith %}

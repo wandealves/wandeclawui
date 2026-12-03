@@ -1,0 +1,59 @@
+{% load settings_tags %}
+<form class="settings-card card" id="grupo-{{ group.slug }}" hx-post="{% url 'settings:save' group.slug %}"
+      hx-target="this" hx-swap="outerHTML" hx-disabled-elt="find button[type=submit]">
+  <div class="card-body d-flex flex-column gap-3">
+    <div>
+      <h2 class="h5 card-title mb-1">{{ group.title }}</h2>
+      <p class="text-body-secondary small mb-0">{{ group.description }}</p>
+    </div>
+    {% for item in group.fields %}{% with state=states|get_item:item.key error=errors|get_item:item.key %}
+    <div class="setting">
+      <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+        <label class="form-label fw-semibold mb-0" for="f-{{ item.key }}">{{ item.label }}</label>
+        <span class="badge rounded-pill {% if state.source == 'web' %}text-bg-primary{% else %}text-bg-light border{% endif %}">{{ state.source }}</span>
+        {% if state.source == 'web' %}
+        <button type="button" class="btn btn-link btn-sm p-0" hx-post="{% url 'settings:reset' item.key %}"
+                hx-target="closest form" hx-swap="outerHTML">voltar ao .env</button>
+        {% endif %}
+      </div>
+      {% if item.kind == 'secret' %}
+        <input class="form-control{% if error %} is-invalid{% endif %}" id="f-{{ item.key }}" name="{{ item.key }}" type="password" autocomplete="off"
+               placeholder="{% if state.value %}{{ state.masked }} — deixe em branco para manter{% else %}não definido{% endif %}">
+      {% elif item.kind == 'bool' %}
+        <div class="form-check form-switch">
+          <input class="form-check-input" id="f-{{ item.key }}" name="{{ item.key }}" type="checkbox" value="true"
+                 {% if state.value|lower == 'true' %}checked{% endif %}>
+          <label class="form-check-label" for="f-{{ item.key }}">ativado</label>
+        </div>
+      {% elif item.kind == 'choice' %}
+        <select class="form-select{% if error %} is-invalid{% endif %}" id="f-{{ item.key }}" name="{{ item.key }}">
+          {% for value, label in item.choices %}<option value="{{ value }}"{% if value == state.value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      {% elif item.kind == 'multichoice' %}
+        <div id="f-{{ item.key }}">
+          {% for value, label in item.choices %}
+          <div class="form-check form-check-inline">
+            <input class="form-check-input" type="checkbox" id="f-{{ item.key }}-{{ forloop.counter }}" name="{{ item.key }}"
+                   value="{{ value }}"{% if value in state.selected %} checked{% endif %}>
+            <label class="form-check-label" for="f-{{ item.key }}-{{ forloop.counter }}">{{ label }}</label>
+          </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <input class="form-control{% if error %} is-invalid{% endif %}" id="f-{{ item.key }}" name="{{ item.key }}"
+               value="{% if error %}{{ values|get_item:item.key }}{% else %}{{ state.value }}{% endif %}"
+               {% if item.kind == 'int' %}inputmode="numeric"{% endif %} placeholder="{{ item.default }}">
+      {% endif %}
+      {% if error %}<div class="invalid-feedback d-block">{{ error }}</div>{% endif %}
+      <div class="form-text text-break"><code>{{ item.key }}</code>{% if item.help %} · {{ item.help }}{% endif %}</div>
+    </div>
+    {% endwith %}{% endfor %}
+    <div class="settings-actions d-flex align-items-center gap-3 flex-wrap">
+      <button type="submit" class="btn btn-primary">
+        <span class="idle">Salvar {{ group.title|lower }}</span>
+        <span class="busy"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Salvando…</span>
+      </button>
+      {% if notice %}<span class="small {% if errors %}text-danger{% else %}text-success{% endif %}" role="status">{{ notice }}</span>{% endif %}
+    </div>
+  </div>
+</form>

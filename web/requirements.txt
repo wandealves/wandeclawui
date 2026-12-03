@@ -1,0 +1,11 @@
+Django>=6.0,<6.2
+# Vistos em aula: Bootstrap 5 nos templates, tabelas com django-tables2 e gráficos com Plotly.
+# A aula usa o django-bootstrap-v5, que só aceita Django < 5; o django-bootstrap5 é o sucessor mantido (mesmas tags).
+django-bootstrap5>=25
+django-tables2>=2.7
+plotly>=6
+httpx>=0.28,<1
+PyYAML>=6,<7
+pypdf>=5,<7
+python-telegram-bot>=22,<23
+cryptography>=44

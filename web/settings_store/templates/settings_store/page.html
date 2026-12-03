@@ -1,0 +1,55 @@
+{% extends 'layout_app.html' %}
+{% block titulo %}Configurações · WandeClaw{% endblock %}
+{% block pagina_titulo %}Configurações{% endblock %}
+{% block conteudo %}
+<div class="page container-lg py-3 d-flex flex-column gap-3">
+  <div class="alert alert-secondary mb-0">O que você salva aqui vale na próxima mensagem, no chat e no Telegram, e tem
+    prioridade sobre o <code>.env</code>. Cada campo mostra de onde vem o valor. O harness em Node continua lendo só o
+    <code>.env</code>.</div>
+  {% if unreadable %}
+  <div class="alert alert-warning mb-0">Não consegui ler {{ unreadable|join:', ' }}: foram salvos com outro
+    DJANGO_SECRET_KEY. Digite os valores de novo.</div>
+  {% endif %}
+
+  <nav class="nav nav-pills flex-wrap gap-1" aria-label="Seções">
+    {% for ctx in groups %}<a class="nav-link border py-1 px-2 small" href="#grupo-{{ ctx.group.slug }}">{{ ctx.group.title }}</a>{% endfor %}
+  </nav>
+
+  {% for ctx in groups %}
+    {% include 'settings_store/_group.html' with group=ctx.group states=ctx.states errors=ctx.errors notice=ctx.notice values=ctx.values %}
+    {% if ctx.group.slug == 'llm' %}
+    <div class="card">
+      <div class="card-body">
+        <h2 class="h5 card-title mb-1">Testar um provedor</h2>
+        <p class="text-body-secondary small">Faz uma chamada curta com a configuração já salva.</p>
+        <form class="settings-test d-flex gap-2 align-items-center" hx-post="{% url 'settings:test' %}"
+              hx-target="next .test-result" hx-swap="innerHTML" hx-disabled-elt="find button">
+          <select name="provider" class="form-select w-auto" aria-label="Provedor">
+            {% for name in providers %}<option value="{{ name }}">{{ name }}</option>{% endfor %}
+          </select>
+          <button type="submit" class="btn btn-outline-primary">
+            <span class="idle">Testar</span>
+            <span class="busy"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Testando…</span>
+          </button>
+        </form>
+        <div class="test-result mt-2" aria-live="polite"></div>
+      </div>
+    </div>
+    {% endif %}
+  {% endfor %}
+
+  <div class="card">
+    <div class="card-body">
+      <h2 class="h5 card-title">Também pela web</h2>
+      <ul class="mb-2">
+        <li><a href="{% url 'skills:list' %}">Skills</a>: listar, criar, editar e excluir.</li>
+        <li><a href="{% url 'admin:telegram_bot_telegramaccount_changelist' %}">Contas do Telegram</a>: vincular o
+          seu ID do Telegram ao seu usuário.</li>
+        <li><a href="{% url 'status' %}">Status</a>: provedores, dependências e backups.</li>
+      </ul>
+      <p class="text-body-secondary small mb-0">Ficam só no <code>.env</code>, porque o Django precisa delas antes de
+        abrir o banco: DJANGO_SECRET_KEY, DJANGO_DEBUG, DJANGO_ALLOWED_HOSTS, DJANGO_DB_PATH e DJANGO_MEDIA_ROOT.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

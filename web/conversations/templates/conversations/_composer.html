@@ -1,0 +1,26 @@
+<form id="composer" class="composer"{% if oob %} hx-swap-oob="true"{% endif %}
+      hx-post="{% if conversation %}{% url 'chat:send' conversation.pk %}{% else %}{% url 'chat:send_new' %}{% endif %}"
+      hx-encoding="multipart/form-data" hx-target="#messages" hx-swap="beforeend" hx-sync="this:drop"
+      hx-disabled-elt="find button"
+      hx-on::after-request="if (event.detail.successful && event.detail.elt === this) { this.reset(); this.dispatchEvent(new Event('change')); }">
+  <div class="d-flex flex-column gap-1">
+    <label class="btn btn-outline-secondary btn-icon mb-0" title="Anexar PDF, .md ou áudio">
+      <i class="bi bi-paperclip" aria-hidden="true"></i><span class="visually-hidden">Anexar arquivo</span>
+      <input type="file" name="file" accept=".pdf,.md,.markdown,application/pdf,text/markdown,audio/*" hidden>
+    </label>
+    <button type="button" class="btn btn-outline-secondary btn-icon mic" title="Gravar áudio (clique de novo para enviar)"
+            aria-pressed="false"><i class="bi bi-mic" aria-hidden="true"></i><span class="visually-hidden">Gravar áudio</span></button>
+  </div>
+  <div class="composer-main">
+    <div class="attachment small text-body-secondary bg-body-secondary rounded px-2 py-1" hidden>
+      <span class="attachment-name text-truncate"></span>
+      <button type="button" class="btn btn-link btn-sm p-0 ms-auto attachment-clear" title="Remover anexo">remover</button>
+    </div>
+    <textarea class="form-control" name="text" rows="2" aria-label="Mensagem"
+              placeholder="Escreva uma mensagem, anexe um PDF/.md ou grave um áudio… (Enter envia)"></textarea>
+  </div>
+  <button type="submit" class="btn btn-primary send">
+    <span class="idle"><i class="bi bi-send"></i> Enviar</span>
+    <span class="busy"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Enviando…</span>
+  </button>
+</form>

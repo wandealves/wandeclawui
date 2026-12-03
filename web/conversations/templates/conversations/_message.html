@@ -1,0 +1,47 @@
+{% load chat %}
+{% if message.role == 'tool' %}
+<details class="msg tool">
+  <summary><i class="bi bi-wrench"></i> {{ message.metadata.name|default:'ferramenta' }}</summary>
+  <pre>{{ message.content|truncatechars:2000 }}</pre>
+</details>
+{% elif message.role == 'user' %}
+<div class="msg user">
+  {% if message.metadata.document %}
+    {% if message.metadata.caption %}<div class="text">{{ message.metadata.caption }}</div>{% endif %}
+    <details class="file">
+      <summary><i class="bi bi-file-earmark-text"></i> {{ message.metadata.document.name }}
+        <small>{{ message.metadata.document.chars }} caracteres extraídos</small></summary>
+      <pre>{{ message.content|truncatechars:3000 }}</pre>
+    </details>
+  {% elif message.metadata.input == 'audio' %}
+    <span class="badge rounded-pill text-bg-light mb-1"><i class="bi bi-mic"></i> áudio transcrito</span>
+    <div class="text">{{ message.content }}</div>
+  {% else %}
+    <div class="text">{{ message.content }}</div>
+  {% endif %}
+</div>
+{% elif message.role == 'assistant' %}
+{% with parts=message.content|split_files %}
+<div class="msg assistant">
+  {% if message.skill_name %}<span class="badge rounded-pill text-bg-secondary mb-1" title="Skill usada nesta resposta"><i class="bi bi-lightning-charge"></i> {{ message.skill_name }}</span>{% endif %}
+  {% if message.metadata.audio %}
+  <audio class="reply-audio" controls preload="none"{% if autoplay %} autoplay{% endif %}
+         src="{% url 'chat:audio' conversation.pk message.pk %}"></audio>
+  {% endif %}
+  {% if parts.text %}<div class="text">{{ parts.text|urlize }}</div>{% endif %}
+  {% for draft in message.linkedin_drafts.all %}
+    {% include 'linkedin/_draft.html' %}
+  {% empty %}
+    {% for post in parts.posts %}<div class="draft card card-body"><span class="badge text-bg-primary align-self-start">post do LinkedIn</span><div class="draft-text">{{ post }}</div></div>{% endfor %}
+  {% endfor %}
+  {% for index, file in parts.files %}
+  <details class="file">
+    <summary><i class="bi bi-file-earmark-text"></i> {{ file.name }}
+      <a class="btn btn-sm btn-outline-primary py-0 ms-2" href="{% url 'chat:file' conversation.pk message.pk index %}" download>
+        <i class="bi bi-download"></i> baixar</a></summary>
+    <pre>{{ file.content }}</pre>
+  </details>
+  {% endfor %}
+</div>
+{% endwith %}
+{% endif %}
