@@ -129,6 +129,30 @@ Não rode ao mesmo tempo o bot do harness em Node, nem outro `telegram_bot`.
 Limites da imagem: os provedores por API (Gemini, DeepSeek, Groq) funcionam; **Claude Code e OpenCode não**, porque as
 CLIs e o login delas não estão no container. Sem `WITH_VOICE=1`, a transcrição e a resposta em voz ficam desligadas.
 
+## Publicar no Render (gratuito)
+
+O `render.yaml` da raiz é um *Blueprint* do Render: cria o serviço web no plano **Free** com o `web/Dockerfile`.
+
+1. Envie o código para o GitHub (o `render.yaml` precisa estar no branch que será publicado).
+2. No [painel do Render](https://dashboard.render.com/), clique em **New → Blueprint** e escolha o repositório.
+3. Preencha os valores pedidos: `GEMINI_API_KEY` (ou troque `LLM_PROVIDER` e use a chave de outro provedor por API)
+   e os dados do administrador (`DJANGO_SUPERUSER_USERNAME`, `DJANGO_SUPERUSER_EMAIL`, `DJANGO_SUPERUSER_PASSWORD`).
+   O `DJANGO_SECRET_KEY` é gerado pelo Render.
+4. Clique em **Apply**. O primeiro build leva alguns minutos; o site fica em `https://wandeclaw-web.onrender.com`
+   (ou o nome que o Render atribuir).
+
+O Django libera sozinho o endereço `*.onrender.com` (variável `RENDER_EXTERNAL_HOSTNAME`), reconhece o HTTPS do
+proxy e só envia cookies por HTTPS.
+
+Limites do plano Free:
+
+- O serviço **dorme após 15 minutos** sem acesso e leva cerca de 1 minuto para acordar: abra o site antes de apresentar.
+- O **disco não é persistente**: o SQLite é recriado a cada reinício ou novo deploy. O entrypoint refaz as migrações,
+  importa as skills e cria o administrador, mas contas, conversas e o que for salvo em **Configurações** se perdem.
+  Coloque as chaves de API nas variáveis de ambiente do Render, não na tela de Configurações.
+- O cadastro é aberto: quem tiver o link pode usar a sua chave de API. Use uma chave com limite de gastos e
+  desative-a depois da demonstração.
+
 ## Contas de usuário
 
 | Página | O que faz |

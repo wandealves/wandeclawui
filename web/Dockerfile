@@ -43,8 +43,10 @@ USER app
 EXPOSE 8000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-  CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/entrar/', timeout=4)"
+  CMD python -c "import os, urllib.request; urllib.request.urlopen(f'http://127.0.0.1:{os.environ.get(\"PORT\", \"8000\")}/entrar/', timeout=4)"
 
 ENTRYPOINT ["docker-entrypoint.sh"]
 # O timeout do gunicorn precisa ser maior que o do LLM (LLM_TIMEOUT_MS / CLI_TIMEOUT_MS): a resposta é gerada na requisição.
-CMD ["gunicorn", "core.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "2", "--threads", "4", "--timeout", "300", "--access-logfile", "-"]
+# PORT é definida por plataformas como o Render; WEB_CONCURRENCY ajusta o número de processos (padrão 2).
+CMD exec gunicorn core.wsgi:application --bind "0.0.0.0:${PORT:-8000}" --workers "${WEB_CONCURRENCY:-2}" \
+    --threads 4 --timeout 300 --access-logfile -
