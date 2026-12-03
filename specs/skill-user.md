@@ -48,7 +48,7 @@ A separação num formato plugin (pasta .agents) modulariza tudo e deixa o Route
 
 ## 5. Usuários e Personas
 
-**Usuario Primario:** Sandeco, através da pasta Filesystem para inserir diretórios customizados com `.md`, e o bot interno (Loader e Executor) para lidar nos backgrounds da arquitetura.
+**Usuario Primario:** wandeco, através da pasta Filesystem para inserir diretórios customizados com `.md`, e o bot interno (Loader e Executor) para lidar nos backgrounds da arquitetura.
 
 ---
 

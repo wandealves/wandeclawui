@@ -50,7 +50,7 @@ A padronização das outputs de Skills requer renderizar os "arquivos" processad
 
 ## 5. Usuários e Personas
 
-**Usuario:** Sandeco, via aplicativo de Telegram que se beneficia de uma Timeline dividida limpa pra leitura dos relatórios com suporte a baixar em .MD suas specs, PRDs etc.
+**Usuario:** wandeco, via aplicativo de Telegram que se beneficia de uma Timeline dividida limpa pra leitura dos relatórios com suporte a baixar em .MD suas specs, PRDs etc.
 
 ---
 

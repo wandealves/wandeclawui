@@ -71,7 +71,7 @@ das API keys salvas pela web, então defina antes de salvar segredos.
 .venv/bin/python manage.py migrate
 .venv/bin/python manage.py createsuperuser          # conta de administrador
 .venv/bin/python manage.py sync_skills           # importa ../.agents/skills
-.venv/bin/python manage.py import_wandeclaw_db   # opcional: importa o histórico de ../data/sandecoclaw.db
+.venv/bin/python manage.py import_wandeclaw_db   # opcional: importa o histórico de ../data/wandecoclaw.db
 ```
 
 ### 5. Execução
@@ -279,7 +279,7 @@ O `telegram_bot` roda essa manutenção ao iniciar e a cada 24 h. Os backups fic
 
 ```bash
 .venv/bin/python manage.py import_wandeclaw_db
-.venv/bin/python manage.py import_wandeclaw_db --path /outro/caminho/sandecoclaw.db
+.venv/bin/python manage.py import_wandeclaw_db --path /outro/caminho/wandecoclaw.db
 ```
 
 A importação abre o banco do bot só para leitura, então pode rodar com o bot ligado. Rodar de novo atualiza os
@@ -326,7 +326,7 @@ agente, da voz, do LinkedIn e do Telegram estão no `.env.example` da raiz. Esta
 | `DJANGO_MEDIA_ROOT` | `data/media` | Onde ficam os MP3 das respostas faladas |
 | `DJANGO_BACKUP_DIR` | `data/backups` | Pasta dos backups do banco do Django |
 | `WANDECLAW_ENV_FILE` | `../.env` | Arquivo `.env` lido na inicialização |
-| `WANDECLAW_DB_PATH` | `../data/sandecoclaw.db` | Banco do harness em Node usado na importação |
+| `WANDECLAW_DB_PATH` | `../data/wandecoclaw.db` | Banco do harness em Node usado na importação |
 | `SKILLS_DIR` | `../.agents/skills` | Pasta das skills usada pelo `sync_skills` |
 | `AGENT_TIME_ZONE` | `America/Sao_Paulo` | Fuso usado no system prompt e na ferramenta de data e hora |
 | `MAX_AUDIO_MB` | `25` | Tamanho máximo de um áudio enviado no chat |

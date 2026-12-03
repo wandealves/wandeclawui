@@ -55,7 +55,7 @@ A lib Grammy suporta streaming de arquivos anexos por `getFile()`. O Nodejs lida
 
 ## 5. Usuários e Personas
 
-**Usuario:** Sandeco interagindo do smartphone para a máquina desktop local através de uma DM do Bot do Telegram, mandando comandos de voz dirigindo o carro pedindo para o agente agir e exigindo receber a resposta de volta em formato de voz (TTS Thalita) para audição rápida sem contato visual no app.
+**Usuario:** wandeco interagindo do smartphone para a máquina desktop local através de uma DM do Bot do Telegram, mandando comandos de voz dirigindo o carro pedindo para o agente agir e exigindo receber a resposta de volta em formato de voz (TTS Thalita) para audição rápida sem contato visual no app.
 
 ---
 

@@ -168,7 +168,7 @@ MAILERS = {
 SKILLS_DIR = (REPO_DIR / os.environ.get('SKILLS_DIR', './.agents/skills')).resolve()
 
 # Banco SQLite do bot em Node, usado pelo comando import_wandeclaw_db.
-WANDECLAW_DB_PATH = os.environ.get('WANDECLAW_DB_PATH', REPO_DIR / 'data' / 'sandecoclaw.db')
+WANDECLAW_DB_PATH = os.environ.get('WANDECLAW_DB_PATH', REPO_DIR / 'data' / 'wandecoclaw.db')
 
 LOGGING = {
     'version': 1,

@@ -1,7 +1,7 @@
 {
   "name": "wandeclaw",
   "version": "1.0.0",
-  "description": "Agente pessoal de IA local controlado pelo Telegram (baseado nas specs do SandecoClaw)",
+  "description": "Agente pessoal de IA local controlado pelo Telegram",
   "type": "module",
   "main": "dist/main.js",
   "scripts": {
