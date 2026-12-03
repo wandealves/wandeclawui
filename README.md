@@ -4,9 +4,6 @@ Agente pessoal de IA que roda no seu computador e é controlado pelo Telegram. V
 documentos, e ele responde usando o modelo de linguagem que você escolher. Suas conversas ficam em um banco SQLite
 local.
 
-É uma implementação das specs do [SandeClaw](https://github.com/sandeco/prompts/tree/main/SandeClaw/specs), com cópia
-local em `specs/`.
-
 O repositório tem duas partes, que compartilham o mesmo `.env`, as skills e a pasta `data/`:
 
 | Pasta | O que é |
