@@ -1,5 +1,16 @@
-import 'dotenv/config';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import dotenv from 'dotenv';
+
+/**
+ * Raiz do repositório (pasta acima de `harness/`). Vale tanto para `src/config` (tsx) quanto para `dist/config`
+ * (build): o `.env`, as skills, o banco e o workspace são compartilhados com a versão web em `web/`.
+ */
+export const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+dotenv.config({ path: path.join(REPO_ROOT, '.env'), quiet: true });
+
+/** Caminhos relativos do `.env` são resolvidos a partir da raiz do repositório, não da pasta atual. */
+const fromRoot = (value: string): string => path.resolve(REPO_ROOT, value);
 
 /**
  * Configuração central do agente (Singleton), lida do `.env`.
@@ -71,11 +82,11 @@ export class Config {
     // EC-03 (agent-loop): sem MAX_ITERATIONS válido, o fallback é 5.
     this.maxIterations = Config.positiveInt(env.MAX_ITERATIONS, 5);
     this.memoryWindowSize = Config.positiveInt(env.MEMORY_WINDOW_SIZE, 20);
-    this.dbPath = path.resolve(env.DB_PATH || './data/sandecoclaw.db');
-    this.tmpDir = path.resolve(env.TMP_DIR || './tmp');
-    this.skillsDir = path.resolve(env.SKILLS_DIR || './.agents/skills');
-    this.workspaceDir = path.resolve(env.WORKSPACE_DIR || './workspace');
-    this.dbBackupDir = path.resolve(env.DB_BACKUP_DIR || './data/backups');
+    this.dbPath = fromRoot(env.DB_PATH || './data/sandecoclaw.db');
+    this.tmpDir = fromRoot(env.TMP_DIR || './tmp');
+    this.skillsDir = fromRoot(env.SKILLS_DIR || './.agents/skills');
+    this.workspaceDir = fromRoot(env.WORKSPACE_DIR || './workspace');
+    this.dbBackupDir = fromRoot(env.DB_BACKUP_DIR || './data/backups');
     this.dbBackupKeep = Config.nonNegativeInt(env.DB_BACKUP_KEEP, 7);
     // Bots só podem baixar arquivos de até 20 MB pela Bot API.
     this.maxDocumentBytes = Math.min(Config.positiveInt(env.MAX_DOCUMENT_MB, 20), 20) * 1024 * 1024;

@@ -7,8 +7,25 @@ local.
 É uma implementação das specs do [SandeClaw](https://github.com/sandeco/prompts/tree/main/SandeClaw/specs), com cópia
 local em `specs/`.
 
-Existe também uma **versão web em Python/Django**, na pasta [`web/`](web/README.md). Ela tem chat no navegador,
-configurações pela web e o mesmo bot do Telegram, e usa este `.env` e estas skills. Veja [Versão web (Django)](#versão-web-django).
+O repositório tem duas partes, que compartilham o mesmo `.env`, as skills e a pasta `data/`:
+
+| Pasta | O que é |
+|-------|---------|
+| [`web/`](web/README.md) | **Aplicação web em Django** (trabalho final da disciplina *Framework de Desenvolvimento Web para Consumo de Modelos Treinados de IA*, UFG): login e cadastro, chat com o agente, CRUD de skills, painel com gráficos, LinkedIn, configurações e admin. Veja [Versão web (Django)](#versão-web-django). |
+| `harness/` | **Harness do agente em Node/TypeScript**: o bot do Telegram original (`src/`, `tests/`, `package.json`). |
+
+```text
+.
+├── harness/          # agente em Node/TypeScript (src/, tests/, package.json)
+├── web/              # aplicação Django (manage.py, apps, templates, requirements.txt)
+├── .agents/skills/   # skills usadas pelas duas partes
+├── specs/            # especificações do agente
+├── docs/             # roteiro da apresentação
+├── conhecimento/     # slides e exemplos de aula (bdpratico) usados como referência
+├── data/             # bancos SQLite e backups (fora do git)
+├── workspace/        # pasta de trabalho do agente (fora do git)
+└── .env              # configuração compartilhada (copie de .env.example)
+```
 
 ## O que ele faz
 
@@ -21,7 +38,7 @@ configurações pela web e o mesmo bot do Telegram, e usa este `.env` e estas sk
 - **Aceita vários provedores de LLM:** Gemini, DeepSeek, Groq, Claude Code ou OpenCode, com fallback entre eles.
 - **Só atende você:** quem não está na whitelist é ignorado.
 
-## Como começar
+## Como começar (harness em Node)
 
 ### 1. Pré-requisitos
 
@@ -33,8 +50,9 @@ configurações pela web e o mesmo bot do Telegram, e usa este `.env` e estas sk
 ### 2. Instalação
 
 ```bash
+cp .env.example .env    # na raiz do repositório
+cd harness
 npm install
-cp .env.example .env
 ```
 
 ### 3. Configuração mínima
@@ -52,9 +70,11 @@ Veja as outras opções em [Provedores de LLM](#provedores-de-llm) e a lista com
 
 ### 4. Execução
 
-Rode os comandos sempre da raiz do projeto, porque os caminhos do `.env` são relativos à pasta atual.
+Rode os comandos dentro de `harness/`. O `.env` é lido da raiz do repositório e os caminhos relativos dele
+(`DB_PATH`, `SKILLS_DIR`, `WORKSPACE_DIR`...) também partem da raiz, seja qual for a pasta atual.
 
 ```bash
+cd harness
 # Desenvolvimento: reinicia ao alterar arquivos em src/
 npm run dev
 
@@ -203,9 +223,9 @@ Além de modelos via API key, o agente pode usar **agentes de linha de comando**
 
 | `LLM_PROVIDER` | Tipo | Autenticação | Ferramentas |
 |----------------|------|--------------|-------------|
-| `gemini` | API | `GEMINI_API_KEY` | do agente (`src/tools`) |
-| `deepseek` | API | `DEEPSEEK_API_KEY` | do agente (`src/tools`) |
-| `groq` | API | `GROQ_API_KEY` | do agente (`src/tools`) |
+| `gemini` | API | `GEMINI_API_KEY` | do agente (`harness/src/tools`) |
+| `deepseek` | API | `DEEPSEEK_API_KEY` | do agente (`harness/src/tools`) |
+| `groq` | API | `GROQ_API_KEY` | do agente (`harness/src/tools`) |
 | `claude-code` | CLI (`claude -p`) | login do Claude Code | nativas do Claude Code |
 | `opencode` | CLI (`opencode run`) | `opencode auth login` | nativas do OpenCode |
 
@@ -265,7 +285,7 @@ também terão acesso ao token do bot e às chaves de API presentes no ambiente.
 | Uma skill não aparece em `/skills` | Confira se a pasta tem `SKILL.md` e se o YAML é válido, com `name` e `description`. |
 | Voz não funciona | Veja em `/status` qual dependência falta. |
 | "API Provider ... falhou" | Confira as credenciais do provedor e configure um fallback. |
-| Alterei o `.env` e nada mudou | Reinicie o bot: o `npm run dev` só observa `src/`. |
+| Alterei o `.env` e nada mudou | Reinicie o bot: o `npm run dev` só observa `harness/src/`. |
 | O LinkedIn recusou o token | Ele provavelmente venceu. Gere outro, atualize o `.env` e reinicie. |
 
 ## Arquitetura
@@ -281,34 +301,37 @@ Telegram ─► TelegramInputHandler (whitelist) ─► AgentController (Facade)
 
 | Pasta | Conteúdo |
 |-------|----------|
-| `src/agent` | `AgentController`, `AgentLoop` (ReAct, limite `MAX_ITERATIONS`), `SystemPromptBuilder` |
-| `src/config` | Leitura e validação das variáveis de ambiente |
-| `src/diagnostics` | `DependencyChecker`, que verifica binários no início e no `/status` |
-| `src/linkedin` | Cliente da API e rascunhos pendentes |
-| `src/llm` | `ProviderFactory`, `FallbackProvider`, provedores compatíveis com a API OpenAI e provedores CLI (`src/llm/cli`) |
-| `src/media` | Extração de PDF e `.md`, Whisper, Edge-TTS e conversões de áudio com ffmpeg |
-| `src/memory` | SQLite, repositórios, `MemoryManager` (janela `MEMORY_WINDOW_SIZE`), backups diários e VACUUM quando compensa |
-| `src/skills` | Loader com hot-reload, roteador e executor |
-| `src/telegram` | Handlers de entrada e saída, botões do LinkedIn, downloader de anexos e estratégias de saída |
-| `src/tools` | `BaseTool`, `ToolRegistry`, `ToolFactory` e tools de data/hora e de arquivos no `workspace/` |
+| `harness/src/agent` | `AgentController`, `AgentLoop` (ReAct, limite `MAX_ITERATIONS`), `SystemPromptBuilder` |
+| `harness/src/config` | Leitura e validação das variáveis de ambiente |
+| `harness/src/diagnostics` | `DependencyChecker`, que verifica binários no início e no `/status` |
+| `harness/src/linkedin` | Cliente da API e rascunhos pendentes |
+| `harness/src/llm` | `ProviderFactory`, `FallbackProvider`, provedores compatíveis com a API OpenAI e provedores CLI (`harness/src/llm/cli`) |
+| `harness/src/media` | Extração de PDF e `.md`, Whisper, Edge-TTS e conversões de áudio com ffmpeg |
+| `harness/src/memory` | SQLite, repositórios, `MemoryManager` (janela `MEMORY_WINDOW_SIZE`), backups diários e VACUUM quando compensa |
+| `harness/src/skills` | Loader com hot-reload, roteador e executor |
+| `harness/src/telegram` | Handlers de entrada e saída, botões do LinkedIn, downloader de anexos e estratégias de saída |
+| `harness/src/tools` | `BaseTool`, `ToolRegistry`, `ToolFactory` e tools de data/hora e de arquivos no `workspace/` |
 | `.agents/skills` | Skills instaladas |
 | `specs` | Especificações do projeto |
 
 ## Versão web (Django)
 
-A pasta `web/` reimplementa o agente em Python e acrescenta uma interface no navegador:
+A pasta `web/` reimplementa o agente em Python e acrescenta uma interface no navegador, feita com Django,
+Bootstrap 5, django-tables2 e Plotly, como ensinado em aula:
 
+- Login e cadastro de usuários no SQLite.
 - Chat com histórico, skill usada em cada resposta, anexos de PDF e `.md`, gravação de áudio e resposta em voz.
+- CRUD de skills com Class-Based Views e django-tables2, e painel com gráficos do Plotly.
 - Configurações pela web: provedores, API keys (criptografadas), agente, voz, LinkedIn e Telegram, sem editar o `.env`.
-- Cadastro de skills no admin, sincronizado com `.agents/skills`.
+- Admin personalizado, com actions para ativar e desativar skills e encerrar conversas.
 - Rascunhos do LinkedIn salvos no banco, com edição e publicação pela web ou pelo Telegram.
 - O bot do Telegram (`manage.py telegram_bot`), com o mesmo histórico da web.
-- Página de status, backups diários do banco e menu que se esconde (gaveta no celular).
+- Página de status, backups diários do banco e menu que se esconde (offcanvas no celular).
 
 ```bash
 cd web
 python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
+.venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python manage.py migrate
 .venv/bin/python manage.py createsuperuser
 .venv/bin/python manage.py sync_skills
@@ -316,15 +339,14 @@ python3 -m venv .venv
 ```
 
 Antes de salvar API keys pela web, defina um `DJANGO_SECRET_KEY` próprio no `.env`. O passo a passo completo,
-inclusive a importação do histórico do bot em Node, está em [`web/README.md`](web/README.md). Não rode o bot em Node e
+inclusive a importação do histórico do harness, está em [`web/README.md`](web/README.md). Não rode o bot do harness e
 o `telegram_bot` do Django ao mesmo tempo.
 
 ## Desenvolvimento
 
 ```bash
-npm test            # testes
-npm run typecheck   # verificação de tipos
-cd web && .venv/bin/python manage.py test   # testes da versão web
+cd harness && npm test && npm run typecheck   # harness: testes e verificação de tipos
+cd web && .venv/bin/python manage.py test     # versão web
 ```
 
 ## Licença

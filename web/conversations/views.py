@@ -25,7 +25,7 @@ def home(request):
     return render(request, 'conversations/chat.html', {
         'conversations': _conversations(request.user),
         'conversation': None,
-        'messages': [],
+        'chat_messages': [],
     })
 
 
@@ -36,7 +36,7 @@ def detail(request, conversation_id):
     return render(request, 'conversations/chat.html', {
         'conversations': _conversations(request.user),
         'conversation': conversation,
-        'messages': messages,
+        'chat_messages': messages,
         # Última mensagem sem resposta (ex.: erro ou página recarregada no meio): oferece tentar de novo.
         'awaiting_reply': bool(messages) and messages[-1].role == Message.Role.USER,
     })

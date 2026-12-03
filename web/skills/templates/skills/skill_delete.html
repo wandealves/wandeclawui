@@ -1,0 +1,17 @@
+{% extends 'layout_app.html' %}
+{% block titulo %}Excluir {{ object.name }} · WandeClaw{% endblock %}
+{% block pagina_titulo %}Excluir skill{% endblock %}
+{% block conteudo %}
+<div class="page container-lg py-3">
+  <form method="post" class="card card-body border-danger">
+    {% csrf_token %}
+    <p class="mb-1">Excluir a skill <strong>{{ object.name }}</strong>?</p>
+    <p class="text-body-secondary small">Ela sai do banco e o agente deixa de usá-la. O arquivo em
+      <code>.agents/skills</code>, se existir, não é apagado.</p>
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn btn-danger">Sim, exclua!</button>
+      <a class="btn btn-outline-secondary" href="{% url 'skills:list' %}">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

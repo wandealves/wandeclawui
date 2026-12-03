@@ -1,8 +1,8 @@
 {% include 'conversations/_message.html' %}
 <div class="msg assistant pending" hx-post="{% url 'chat:respond' conversation.pk %}" hx-trigger="load"
-     hx-swap="outerHTML"><span class="dots" aria-label="Pensando">{% if message.metadata.requires_audio_reply %}Pensando e gravando a resposta{% else %}Pensando{% endif %}</span></div>
+     hx-swap="outerHTML"><span class="spinner-grow spinner-grow-sm text-secondary me-1" aria-hidden="true"></span><span class="dots" aria-label="Pensando">{% if message.metadata.requires_audio_reply %}Pensando e gravando a resposta{% else %}Pensando{% endif %}</span></div>
 {% if created %}
 <div id="empty-state" hx-swap-oob="delete"></div>
 {% include 'conversations/_composer.html' with oob=True %}
-{% include 'conversations/_sidebar.html' with oob=True %}
+{% include 'core/_sidebar.html' with oob=True %}
 {% endif %}

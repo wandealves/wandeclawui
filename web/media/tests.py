@@ -12,7 +12,7 @@ from media.config import MediaConfig
 from media.speech import (OpenAIWhisper, SpeechToTextUnavailableError, TextToSpeech, TranscriptionError,
                           audio_extension, create_speech_to_text, declined_audio_reply, is_audio, wants_audio_reply)
 
-SAMPLE_PDF = Path(__file__).resolve().parents[2] / 'tests' / 'fixtures' / 'sample.pdf'
+SAMPLE_PDF = Path(__file__).resolve().parents[2] / 'harness' / 'tests' / 'fixtures' / 'sample.pdf'
 unix_only = skipIf(os.name == 'nt', 'usa script de shell')
 
 

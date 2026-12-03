@@ -1,0 +1,25 @@
+{% extends 'layout_app.html' %}
+{% load django_bootstrap5 %}
+{% block titulo %}{% if object %}Editar {{ object.name }}{% else %}Nova skill{% endif %} · WandeClaw{% endblock %}
+{% block pagina_titulo %}{% if object %}Editar skill: {{ object.name }}{% else %}Nova skill{% endif %}{% endblock %}
+{% block conteudo %}
+<div class="page container-lg py-3">
+  <form method="post" class="card card-body">
+    {% csrf_token %}
+    <div class="row">
+      <div class="col-md-6">{% bootstrap_field form.name %}</div>
+      <div class="col-md-4">{% bootstrap_field form.folder %}</div>
+      <div class="col-md-2 pt-md-4">{% bootstrap_field form.is_active %}</div>
+    </div>
+    {% bootstrap_field form.description %}
+    {% bootstrap_field form.content %}
+    <div class="d-flex gap-2">
+      {% bootstrap_button 'Salvar' button_type='submit' %}
+      <a class="btn btn-outline-secondary" href="{% url 'skills:list' %}">Voltar</a>
+      {% if object and perms.skills.delete_skill %}
+      <a class="btn btn-outline-danger ms-auto" href="{% url 'skills:delete' object.pk %}">Excluir</a>
+      {% endif %}
+    </div>
+  </form>
+</div>
+{% endblock %}

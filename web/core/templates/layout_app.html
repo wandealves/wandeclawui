@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% load django_bootstrap5 %}
+{# Layout das páginas com login: menu lateral (offcanvas do Bootstrap no celular) + área de conteúdo. #}
+{% block corpo %}
+<div class="app d-flex">
+  {% include 'core/_sidebar.html' %}
+
+  <main class="app-main d-flex flex-column flex-grow-1">
+    <header class="app-header d-flex align-items-center gap-2 px-3 py-2 border-bottom">
+      <button type="button" class="btn btn-sm btn-outline-secondary" data-sidebar-toggle aria-controls="sidebar"
+              title="Mostrar ou esconder o menu (Ctrl+B)">
+        <i class="bi bi-list" aria-hidden="true"></i><span class="visually-hidden">Menu</span>
+      </button>
+      <h1 class="h6 mb-0 flex-grow-1 text-truncate">{% block pagina_titulo %}{% endblock %}</h1>
+      {% block cabecalho_acoes %}{% endblock %}
+    </header>
+    {% if messages %}<div class="px-3 pt-3">{% bootstrap_messages %}</div>{% endif %}
+    {% block conteudo %}{% endblock %}
+  </main>
+</div>
+{% endblock %}
+
+{% block rodape %}{% endblock %}
+
+{% block scripts %}
+<script>
+  // Menu: no computador esconde e mostra (lembrado neste navegador); no celular abre como gaveta (offcanvas).
+  (() => {
+    const desktop = window.matchMedia('(min-width: 992px)');
+    const sidebar = () => document.getElementById('sidebar');
+    try { if (localStorage.getItem('wandeclaw.sidebar') === 'collapsed') document.body.classList.add('sidebar-collapsed'); } catch (e) {}
+
+    function toggle() {
+      if (desktop.matches) {
+        const collapsed = document.body.classList.toggle('sidebar-collapsed');
+        try { localStorage.setItem('wandeclaw.sidebar', collapsed ? 'collapsed' : 'expanded'); } catch (e) {}
+      } else {
+        bootstrap.Offcanvas.getOrCreateInstance(sidebar()).toggle();
+      }
+    }
+    document.addEventListener('click', (event) => {
+      if (event.target.closest('[data-sidebar-toggle]')) toggle();
+      // No celular, escolher um item do menu fecha a gaveta.
+      else if (!desktop.matches && event.target.closest('#sidebar a')) bootstrap.Offcanvas.getInstance(sidebar())?.hide();
+    });
+    document.addEventListener('keydown', (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'b') { event.preventDefault(); toggle(); }
+    });
+  })();
+</script>
+{% block scripts_pagina %}{% endblock %}
+{% endblock %}

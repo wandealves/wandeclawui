@@ -1,0 +1,30 @@
+{% load static django_bootstrap5 %}<!doctype html>
+{# Template base do projeto, estendido por todos os outros (como o base.html da aula). #}
+<html lang="pt-br" data-bs-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}WandeClaw{% endblock %}</title>
+  <script>
+    // Segue o tema claro/escuro do sistema operacional.
+    if (window.matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.dataset.bsTheme = 'dark';
+  </script>
+  {% bootstrap_css %}
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="{% static 'core/wandeclaw.css' %}">
+  <link rel="icon" href="{% static 'core/logo.svg' %}" type="image/svg+xml">
+  <script src="{% static 'core/htmx.min.js' %}" defer></script>
+</head>
+<body class="{% block body_class %}{% endblock %}" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+  {% block corpo %}{% endblock %}
+
+  {% block rodape %}
+  <footer class="text-center text-body-secondary small py-3">
+    WandeClaw · Trabalho final de Framework de Desenvolvimento Web para Consumo de Modelos Treinados de IA · UFG
+  </footer>
+  {% endblock %}
+
+  {% bootstrap_javascript %}
+  {% block scripts %}{% endblock %}
+</body>
+</html>

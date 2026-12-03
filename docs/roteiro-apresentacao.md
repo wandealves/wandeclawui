@@ -14,6 +14,8 @@ Os 5 segundos finais ficam de folga para pausas.
 
 ## Antes de apresentar
 
-- Deixe o bot rodando e faça um teste com `/status`.
+- Deixe o bot rodando (`cd harness && npm run dev`, ou `cd web && .venv/bin/python manage.py telegram_bot`) e faça
+  um teste com `/status`.
+- Para mostrar a versão web: `cd web && .venv/bin/python manage.py runserver` e abra <http://127.0.0.1:8000/>.
 - Grave a demonstração com antecedência, porque a resposta do modelo pode demorar mais que o tempo do roteiro.
 - Na demonstração do LinkedIn, clique em **Cancelar**, ou o post será publicado de verdade.

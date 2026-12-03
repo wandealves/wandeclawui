@@ -3,7 +3,6 @@ from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_POST
 
 from . import services
-from conversations.models import Conversation
 
 from .client import is_configured
 from .models import LinkedInDraft
@@ -22,8 +21,6 @@ def draft_list(request):
     return render(request, 'linkedin/list.html', {
         'drafts': drafts, 'status': status, 'statuses': LinkedInDraft.Status.choices,
         'linkedin_configured': is_configured(),
-        'conversations': Conversation.objects.filter(owner=request.user).order_by('-updated_at'),
-        'conversation': None,
     })
 
 

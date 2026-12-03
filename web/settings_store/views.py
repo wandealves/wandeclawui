@@ -11,7 +11,6 @@ from django.views.decorators.http import require_POST
 
 from agent.config import AgentConfig
 from agent.service import describe_failure
-from conversations.models import Conversation
 from llm.factory import ProviderFactory
 from llm.types import ChatMessage
 
@@ -42,8 +41,6 @@ def settings_page(request):
         'groups': [_group_context(group, states) for group in GROUPS],
         'unreadable': [state.field.label for state in states.values() if state.unreadable],
         'providers': ProviderFactory.available_providers(),
-        'conversations': Conversation.objects.filter(owner=request.user).order_by('-updated_at'),
-        'conversation': None,
     })
 
 

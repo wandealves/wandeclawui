@@ -1,0 +1,32 @@
+{% extends 'layout_app.html' %}
+{% block titulo %}Painel · WandeClaw{% endblock %}
+{% block pagina_titulo %}Painel{% endblock %}
+{% block conteudo %}
+<div class="page container-lg py-3">
+  <p class="text-body-secondary">{% if todos %}Dados de todos os usuários (você é administrador).{% else %}Dados das suas conversas.{% endif %}</p>
+
+  <div class="row g-3 mb-3">
+    <div class="col-6 col-md-3"><div class="card h-100"><div class="card-body">
+      <div class="text-body-secondary small">Conversas</div><div class="stat-value">{{ total_conversas }}</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="card h-100"><div class="card-body">
+      <div class="text-body-secondary small">Mensagens</div><div class="stat-value">{{ total_mensagens }}</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="card h-100"><div class="card-body">
+      <div class="text-body-secondary small">Skills ativas</div><div class="stat-value">{{ total_skills_ativas }}</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="card h-100"><div class="card-body">
+      <div class="text-body-secondary small">Skills já usadas</div><div class="stat-value">{{ total_skills_usadas }}</div></div></div></div>
+  </div>
+
+  <div class="card mb-3"><div class="card-body">{{ grafico_dias|safe }}</div></div>
+
+  <div class="row g-3">
+    <div class="col-lg-7"><div class="card h-100"><div class="card-body">
+      {% if grafico_skills %}{{ grafico_skills|safe }}{% else %}
+      <h2 class="h6">Respostas por skill</h2><p class="text-body-secondary mb-0">Nenhuma resposta com skill ainda.</p>{% endif %}
+    </div></div></div>
+    <div class="col-lg-5"><div class="card h-100"><div class="card-body">
+      {% if grafico_canais %}{{ grafico_canais|safe }}{% else %}
+      <h2 class="h6">Conversas por canal</h2><p class="text-body-secondary mb-0">Nenhuma conversa ainda.</p>{% endif %}
+    </div></div></div>
+  </div>
+</div>
+{% endblock %}

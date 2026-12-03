@@ -1,7 +1,9 @@
 import tempfile
 from pathlib import Path
 
+from django.contrib.auth.models import Permission, User
 from django.test import SimpleTestCase, TestCase
+from django.urls import reverse
 
 from agent.loop import AgentLoop
 from agent.prompt import SystemPromptBuilder
@@ -167,3 +169,75 @@ class SkillSyncTests(TestCase):
         exported = FileSkillSource(self.root).load_all()
         self.assertIn(SkillMetadata('nova-skill', 'Criada no admin', 'Faça X.'), exported)
         self.assertIn(SkillMetadata('tradutor', 'Traduz textos', 'Traduza com cuidado.'), exported)
+
+
+class SkillCrudTests(TestCase):
+    """CRUD de skills pela web (CBV + django-tables2), com checagem de permissão."""
+
+    def setUp(self):
+        self.comum = User.objects.create_user('comum', password='x')
+        self.editor = User.objects.create_user('editor', password='x')
+        self.editor.user_permissions.set(Permission.objects.filter(content_type__app_label='skills'))
+        self.skill = Skill.objects.create(name='tradutor', description='Traduz textos', content='Traduza.')
+        Skill.objects.create(name='revisor', description='Revisa ortografia', is_active=False)
+
+    def test_sem_permissao_recebe_403(self):
+        self.client.force_login(self.comum)
+        for url in (reverse('skills:list'), reverse('skills:create'),
+                    reverse('skills:update', args=[self.skill.pk]), reverse('skills:delete', args=[self.skill.pk])):
+            self.assertEqual(self.client.get(url).status_code, 403, url)
+
+    def test_anonimo_vai_para_o_login(self):
+        response = self.client.get(reverse('skills:list'))
+        self.assertRedirects(response, f"{reverse('login')}?next={reverse('skills:list')}")
+
+    def test_lista_com_tabela_busca_e_filtro(self):
+        self.client.force_login(self.editor)
+        response = self.client.get(reverse('skills:list'))
+        self.assertContains(response, 'tradutor')
+        self.assertContains(response, 'revisor')
+        self.assertContains(response, reverse('skills:delete', args=[self.skill.pk]))
+        response = self.client.get(reverse('skills:list'), {'q': 'ortografia'})
+        self.assertContains(response, 'revisor')
+        self.assertNotContains(response, 'Traduz textos')
+        response = self.client.get(reverse('skills:list'), {'situacao': 'inativas'})
+        self.assertNotContains(response, 'Traduz textos')
+
+    def test_criar_editar_e_excluir(self):
+        self.client.force_login(self.editor)
+        response = self.client.post(reverse('skills:create'), {
+            'name': 'resumidor', 'description': 'Resume textos', 'content': 'Resuma.', 'is_active': 'on', 'folder': ''})
+        self.assertRedirects(response, reverse('skills:list'))
+        nova = Skill.objects.get(name='resumidor')
+        self.assertTrue(nova.is_active)
+
+        response = self.client.post(reverse('skills:update', args=[nova.pk]), {
+            'name': 'resumidor', 'description': 'Resume textos longos', 'content': 'Resuma.', 'folder': ''})
+        self.assertRedirects(response, reverse('skills:list'))
+        nova.refresh_from_db()
+        self.assertEqual(nova.description, 'Resume textos longos')
+        self.assertFalse(nova.is_active)
+
+        response = self.client.post(reverse('skills:delete', args=[nova.pk]))
+        self.assertRedirects(response, reverse('skills:list'))
+        self.assertFalse(Skill.objects.filter(pk=nova.pk).exists())
+
+    def test_nome_invalido_e_recusado(self):
+        self.client.force_login(self.editor)
+        response = self.client.post(reverse('skills:create'), {'name': 'Nome Inválido', 'description': 'x'})
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(Skill.objects.filter(description='x').exists())
+
+
+class SkillAdminActionTests(TestCase):
+    def test_ativar_e_desativar_pelo_admin(self):
+        admin = User.objects.create_superuser('admin', password='x')
+        a = Skill.objects.create(name='a', description='a', is_active=False)
+        b = Skill.objects.create(name='b', description='b', is_active=False)
+        self.client.force_login(admin)
+        url = reverse('admin:skills_skill_changelist')
+        self.client.post(url, {'action': 'ativar_skills', '_selected_action': [a.pk, b.pk]})
+        self.assertEqual(Skill.objects.filter(is_active=True).count(), 2)
+        self.client.post(url, {'action': 'desativar_skills', '_selected_action': [a.pk]})
+        a.refresh_from_db()
+        self.assertFalse(a.is_active)

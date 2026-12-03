@@ -1,42 +1,40 @@
-{% extends 'conversations/base.html' %}
-{% block title %}{{ conversation.title|default:'Nova conversa' }} · WandeClaw{% endblock %}
-{% block body %}
-<div class="app">
-  {% include 'conversations/_sidebar.html' %}
-  <main class="chat">
-    <header class="chat-header">
-      {% include 'conversations/_menu_toggle.html' %}
-      <h1>{{ conversation.title|default:'Nova conversa' }}</h1>
-      {% if conversation %}
-      <form method="post" action="{% url 'chat:delete' conversation.pk %}"
-            onsubmit="return confirm('Excluir esta conversa?')">
-        {% csrf_token %}<button type="submit" class="ghost">Excluir</button>
-      </form>
-      {% endif %}
-    </header>
+{% extends 'layout_app.html' %}
+{% block titulo %}{{ conversation.title|default:'Nova conversa' }} · WandeClaw{% endblock %}
+{% block body_class %}page-chat{% endblock %}
+{% block pagina_titulo %}{{ conversation.title|default:'Nova conversa' }}{% endblock %}
+{% block cabecalho_acoes %}
+  {% if conversation %}
+  <form method="post" action="{% url 'chat:delete' conversation.pk %}" class="m-0"
+        onsubmit="return confirm('Excluir esta conversa?')">
+    {% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i> Excluir</button>
+  </form>
+  {% endif %}
+{% endblock %}
 
-    <section id="messages" class="messages" aria-live="polite">
-      {% if not messages %}
-      <div id="empty-state" class="empty">
-        <h2>Como posso ajudar?</h2>
-        <p class="muted">A skill certa é escolhida pelo conteúdo da mensagem. Exemplos:</p>
-        <ul>
-          <li>corrige esse parágrafo: nós vai no mercado</li>
-          <li>traduz pro inglês: bom dia, equipe</li>
-          <li>cria flashcards sobre fotossíntese</li>
-          <li>me explica o que é recursão</li>
-        </ul>
-      </div>
-      {% endif %}
-      {% for message in messages %}{% include 'conversations/_message.html' %}{% endfor %}
-      {% if awaiting_reply %}
-        {% include 'conversations/_error.html' with text='Esta mensagem ainda não tem resposta.' %}
-      {% endif %}
-    </section>
+{% block conteudo %}
+<section id="messages" class="messages" aria-live="polite">
+  {% if not chat_messages %}
+  <div id="empty-state" class="empty card border-0 bg-transparent">
+    <h2 class="h4">Como posso ajudar?</h2>
+    <p class="text-body-secondary mb-2">A skill certa é escolhida pelo conteúdo da mensagem. Exemplos:</p>
+    <ul class="list-group list-group-flush">
+      <li class="list-group-item bg-transparent">corrige esse parágrafo: nós vai no mercado</li>
+      <li class="list-group-item bg-transparent">traduz pro inglês: bom dia, equipe</li>
+      <li class="list-group-item bg-transparent">cria flashcards sobre fotossíntese</li>
+      <li class="list-group-item bg-transparent">me explica o que é recursão</li>
+    </ul>
+  </div>
+  {% endif %}
+  {% for message in chat_messages %}{% include 'conversations/_message.html' %}{% endfor %}
+  {% if awaiting_reply %}
+    {% include 'conversations/_error.html' with text='Esta mensagem ainda não tem resposta.' %}
+  {% endif %}
+</section>
 
-    {% include 'conversations/_composer.html' %}
-  </main>
-</div>
+{% include 'conversations/_composer.html' %}
+{% endblock %}
+
+{% block scripts_pagina %}
 <script>
   // Uma resposta por vez: com uma resposta pendente, o envio fica bloqueado.
   document.body.addEventListener('htmx:beforeRequest', (event) => {

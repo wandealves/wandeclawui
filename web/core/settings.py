@@ -59,7 +59,13 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    # Bibliotecas vistas em aula: Bootstrap 5 nos templates e tabelas com django-tables2.
+    'django_bootstrap5',
+    'django_tables2',
+    # Apps do projeto
     'core',
+    'accounts',
+    'dashboard',
     'conversations',
     'agent',
     'skills',
@@ -90,6 +96,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'core.context_processors.menu',
             ],
         },
     },
@@ -169,6 +176,9 @@ LOGGING = {
     'handlers': {'console': {'class': 'logging.StreamHandler'}},
     'loggers': {'wandeclaw': {'handlers': ['console'], 'level': 'CRITICAL' if 'test' in sys.argv[1:2] else os.environ.get('WANDECLAW_LOG_LEVEL', 'INFO')}},
 }
+
+# Tabelas do django-tables2 já com o visual do Bootstrap 5.
+DJANGO_TABLES2_TEMPLATE = 'django_tables2/bootstrap5.html'
 
 LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'chat:home'

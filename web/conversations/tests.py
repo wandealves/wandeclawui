@@ -183,7 +183,7 @@ class ChatViewTests(TestCase):
 
 
 TMP_MEDIA = tempfile.mkdtemp()
-SAMPLE_PDF = Path(__file__).resolve().parents[2] / 'tests' / 'fixtures' / 'sample.pdf'
+SAMPLE_PDF = Path(__file__).resolve().parents[2] / 'harness' / 'tests' / 'fixtures' / 'sample.pdf'
 
 
 class FakeSpeech:

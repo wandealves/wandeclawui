@@ -1,37 +1,34 @@
-{% extends 'conversations/base.html' %}
-{% block title %}LinkedIn · WandeClaw{% endblock %}
-{% block body %}
-<div class="app">
-  {% include 'conversations/_sidebar.html' %}
-  <main class="chat">
-    <header class="chat-header">
-      {% include 'conversations/_menu_toggle.html' %}
-      <h1>Posts do LinkedIn</h1>
-      <form method="get" class="filter">
-        <label class="sr-only" for="situacao">Situação</label>
-        <select id="situacao" name="situacao" onchange="this.form.submit()">
-          <option value="">Todas as situações</option>
-          {% for value, label in statuses %}<option value="{{ value }}"{% if value == status %} selected{% endif %}>{{ label }}</option>{% endfor %}
-        </select>
-        <noscript><button type="submit">Filtrar</button></noscript>
-      </form>
-    </header>
-    <section class="messages drafts-page">
-      {% if not linkedin_configured %}
-      <p class="notice-box">Publicação não configurada. Os rascunhos aparecem aqui, mas o botão Publicar só surge com
-        LINKEDIN_ACCESS_TOKEN e LINKEDIN_PERSON_URN no .env.</p>
-      {% endif %}
-      {% for draft in drafts %}
-        <div class="draft-origin muted">{{ draft.created_at|date:'d/m/Y H:i' }}
-          {% if draft.message %} · <a href="{% url 'chat:detail' draft.message.conversation_id %}">{{ draft.message.conversation }}</a>{% endif %}</div>
-        {% include 'linkedin/_draft.html' %}
-      {% empty %}
-      <div class="empty">
-        <h2>Nenhum post{% if status %} nesta situação{% endif %}</h2>
-        <p class="muted">Peça no chat, por exemplo: "escreve um post para o linkedin sobre o que aprendi na pós".</p>
-      </div>
-      {% endfor %}
-    </section>
-  </main>
+{% extends 'layout_app.html' %}
+{% block titulo %}LinkedIn · WandeClaw{% endblock %}
+{% block pagina_titulo %}Posts do LinkedIn{% endblock %}
+{% block cabecalho_acoes %}
+<form method="get" class="m-0">
+  <label class="visually-hidden" for="situacao">Situação</label>
+  <select id="situacao" name="situacao" class="form-select form-select-sm" onchange="this.form.submit()">
+    <option value="">Todas as situações</option>
+    {% for value, label in statuses %}<option value="{{ value }}"{% if value == status %} selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  <noscript><button type="submit" class="btn btn-sm btn-secondary">Filtrar</button></noscript>
+</form>
+{% endblock %}
+{% block conteudo %}
+<div class="page container-lg py-3 d-flex flex-column gap-3">
+  {% if not linkedin_configured %}
+  <div class="alert alert-secondary mb-0">Publicação não configurada. Os rascunhos aparecem aqui, mas o botão Publicar
+    só surge com LINKEDIN_ACCESS_TOKEN e LINKEDIN_PERSON_URN no .env.</div>
+  {% endif %}
+  {% for draft in drafts %}
+  <div>
+    <div class="text-body-secondary small mb-1">{{ draft.created_at|date:'d/m/Y H:i' }}
+      {% if draft.message %} · <a href="{% url 'chat:detail' draft.message.conversation_id %}">{{ draft.message.conversation }}</a>{% endif %}</div>
+    {% include 'linkedin/_draft.html' %}
+  </div>
+  {% empty %}
+  <div class="text-center text-body-secondary py-5">
+    <i class="bi bi-linkedin display-4"></i>
+    <h2 class="h5 mt-2">Nenhum post{% if status %} nesta situação{% endif %}</h2>
+    <p>Peça no chat, por exemplo: "escreve um post para o linkedin sobre o que aprendi na pós".</p>
+  </div>
+  {% endfor %}
 </div>
 {% endblock %}

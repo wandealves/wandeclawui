@@ -1,1 +1,1 @@
-<p class="{% if ok %}test-ok{% else %}error-text{% endif %}">{% if ok %}✅{% else %}⚠️{% endif %} {{ text }}</p>
+<p class="mb-0 {% if ok %}text-success{% else %}text-danger{% endif %}"><i class="bi {% if ok %}bi-check-circle{% else %}bi-exclamation-triangle{% endif %}"></i> {{ text }}</p>

@@ -1,0 +1,84 @@
+/*
+ * Complementos ao Bootstrap 5: só o que o Bootstrap não traz pronto
+ * (layout de altura total, balões do chat, campo de mensagem, gravação de áudio).
+ */
+
+/* Login e cadastro */
+.auth-card { max-width: 420px; }
+
+/* Layout das páginas com menu */
+.app { height: 100vh; height: 100dvh; }
+.app-main { min-width: 0; min-height: 0; }
+.page { flex: 1; overflow-y: auto; }
+.sidebar-label { padding: 0 .5rem; font-size: .72rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--bs-secondary-color); }
+.conversation-list { min-height: 0; }
+.avatar {
+  width: 2rem; height: 2rem; border-radius: 50%; flex: none; display: grid; place-items: center;
+  background: var(--bs-secondary-bg); font-weight: 700; font-size: .9rem;
+}
+@media (min-width: 992px) {
+  .sidebar { width: 280px; flex: none; }
+  .sidebar .offcanvas-body { height: 100%; min-height: 0; overflow: hidden; }
+  .sidebar-collapsed .sidebar { display: none !important; }
+}
+
+/* Chat */
+.messages {
+  flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: .75rem;
+  width: 100%; max-width: 860px; margin: 0 auto; padding: 1.25rem;
+}
+.empty { margin: auto 0; }
+.msg { max-width: 85%; border-radius: 1rem; padding: .7rem .95rem; overflow-wrap: anywhere; }
+.msg .text { white-space: pre-wrap; }
+.msg.user { align-self: flex-end; background: var(--bs-primary); color: #fff; border-bottom-right-radius: .25rem; }
+.msg.assistant { align-self: flex-start; background: var(--bs-tertiary-bg); border: 1px solid var(--bs-border-color); border-bottom-left-radius: .25rem; }
+.msg.error { border-color: transparent; margin-bottom: 0; }
+.msg.tool { align-self: flex-start; font-size: .8rem; color: var(--bs-secondary-color); padding: 0 .4rem; max-width: 100%; }
+.msg.tool summary, .file summary { cursor: pointer; }
+.msg pre {
+  white-space: pre-wrap; background: var(--bs-secondary-bg); color: var(--bs-body-color); border-radius: .5rem;
+  padding: .6rem .8rem; font-size: .85rem; max-height: 22rem; overflow: auto; margin: .5rem 0 0;
+}
+.file { margin-top: .5rem; border: 1px solid var(--bs-border-color); border-radius: .6rem; padding: .45rem .7rem; }
+.msg.user .file { border-color: rgb(255 255 255 / .35); }
+.msg.user .file small { display: block; opacity: .8; }
+.reply-audio { display: block; width: 100%; max-width: 360px; height: 2.5rem; margin: .1rem 0 .4rem; }
+.pending .dots::after { content: ''; animation: dots 1.2s steps(4) infinite; }
+@keyframes dots { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; } }
+
+/* Campo de mensagem */
+.composer {
+  display: flex; gap: .5rem; align-items: flex-end;
+  width: 100%; max-width: 860px; margin: 0 auto; padding: .75rem 1.25rem 1.25rem;
+}
+.composer-main { flex: 1; display: flex; flex-direction: column; gap: .35rem; min-width: 0; }
+.composer textarea { resize: none; max-height: 40vh; field-sizing: content; }
+.btn-icon { width: 2.4rem; height: 2.4rem; padding: 0; display: inline-grid; place-items: center; }
+.mic[aria-pressed="true"] { background: var(--bs-danger); border-color: var(--bs-danger); color: #fff; animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .65; } }
+.attachment:not([hidden]) { display: flex; align-items: center; gap: .6rem; }
+
+/* Botões com estado "enviando" (htmx) */
+.busy, .htmx-request .idle { display: none; }
+.htmx-request .busy { display: inline; }
+
+/* LinkedIn */
+.draft { margin-top: .6rem; border-left: 4px solid #0a66c2; }
+.draft.status-published { border-left-color: var(--bs-success); }
+.draft.status-canceled { opacity: .7; border-left-color: var(--bs-border-color); }
+.draft.status-unknown { border-left-color: var(--bs-warning); }
+.draft-text { white-space: pre-wrap; }
+
+/* Status */
+.status-label { min-width: 11rem; }
+
+/* Configurações */
+.settings-card { scroll-margin-top: 1rem; }
+
+/* Painel */
+.stat-value { font-size: 2rem; font-weight: 700; line-height: 1.1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pending .dots::after { animation: none; content: '…'; }
+  .mic[aria-pressed="true"] { animation: none; }
+}

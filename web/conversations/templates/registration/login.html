@@ -1,16 +1,23 @@
-{% extends 'conversations/base.html' %}
-{% block title %}Entrar · WandeClaw{% endblock %}
-{% block body %}
-<main class="login">
-  <form method="post" class="login-card">
-    {% csrf_token %}
-    <h1>WandeClaw</h1>
-    <p class="muted">Seu agente pessoal de IA.</p>
-    {% if form.errors %}<p class="error-text">Usuário ou senha incorretos.</p>{% endif %}
-    <label>Usuário <input name="username" autocomplete="username" autofocus required></label>
-    <label>Senha <input name="password" type="password" autocomplete="current-password" required></label>
-    <input type="hidden" name="next" value="{{ next }}">
-    <button type="submit">Entrar</button>
-  </form>
+{% extends 'base.html' %}
+{% load static django_bootstrap5 %}
+{% block titulo %}Entrar · WandeClaw{% endblock %}
+{% block corpo %}
+<main class="auth container py-5">
+  <div class="card shadow-sm mx-auto auth-card">
+    <div class="card-body p-4">
+      <div class="text-center mb-3">
+        <img src="{% static 'core/logo.svg' %}" alt="" width="56" height="56">
+        <h1 class="h3 mt-2 mb-0">WandeClaw</h1>
+        <p class="text-body-secondary">Seu agente pessoal de IA.</p>
+      </div>
+      <form method="post" action="{% url 'login' %}">
+        {% csrf_token %}
+        {% bootstrap_form form %}
+        <input type="hidden" name="next" value="{{ next }}">
+        {% bootstrap_button 'Entrar' button_type='submit' extra_classes='w-100' %}
+      </form>
+      <p class="text-center text-body-secondary small mt-3 mb-0">Não tem conta? <a href="{% url 'registrar' %}">Criar conta</a></p>
+    </div>
+  </div>
 </main>
 {% endblock %}
