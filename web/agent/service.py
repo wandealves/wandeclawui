@@ -70,13 +70,17 @@ class AgentService:
         )
 
     def reply(self, history: list[ChatMessage], audio_reply: bool = False,
-              on_observation: Callable[[ToolObservation], None] | None = None) -> AgentReply:
-        """`history` termina com a mensagem atual do usuário, usada para escolher a skill."""
+              on_observation: Callable[[ToolObservation], None] | None = None,
+              previous_skill: str | None = None) -> AgentReply:
+        """
+        `history` termina com a mensagem atual do usuário, usada para escolher a skill. `previous_skill` é a
+        skill da resposta anterior; junto com o texto dela, ajuda o roteador a reconhecer continuações.
+        """
         skill_name = None
         try:
             available = self.skills.load_all()
-            user_text = next((m.content for m in reversed(history) if m.role == 'user' and m.content), '')
-            skill_name = self.router.route(user_text, available)
+            user_text, last_reply = _last_turn(history)
+            skill_name = self.router.route(user_text, available, previous_skill=previous_skill, last_reply=last_reply)
             if skill_name:
                 logger.info('Router escolheu a skill "%s".', skill_name)
             else:
@@ -91,3 +95,13 @@ class AgentService:
             return AgentReply(text=answer, skill_name=skill_name)
         except Exception as error:
             return AgentReply(text=describe_failure(error), skill_name=skill_name, is_error=True)
+
+
+def _last_turn(history: list[ChatMessage]) -> tuple[str, str | None]:
+    """Mensagem atual do usuário e a resposta do assistente que veio antes dela (se houver)."""
+    user_index = next((i for i in range(len(history) - 1, -1, -1)
+                       if history[i].role == 'user' and history[i].content), None)
+    if user_index is None:
+        return '', None
+    last_reply = next((m.content for m in reversed(history[:user_index]) if m.role == 'assistant' and m.content), None)
+    return history[user_index].content, last_reply

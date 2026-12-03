@@ -34,6 +34,8 @@ export class AgentController {
 
   async handleMessage(userId: string, text: string, options: MessageOptions = {}): Promise<AgentReply> {
     const audioReply = options.requiresAudioReply ?? false;
+    // Resposta anterior e a skill dela: o roteador as usa para reconhecer continuações ("publique", um tema solto...).
+    const previous = this.memory.getLastAssistantReply(userId);
     this.memory.addMessage(
       userId,
       'user',
@@ -43,7 +45,10 @@ export class AgentController {
 
     try {
       const skills = this.skillLoader.loadAll();
-      const skillName = await this.skillRouter.route(text, skills);
+      const skillName = await this.skillRouter.route(text, skills, {
+        previousSkill: previous?.skill ?? null,
+        lastReply: previous?.content ?? null,
+      });
       logger.info(skillName ? `Router escolheu a skill "${skillName}".` : 'Router: nenhuma skill (chat livre).');
 
       const answer = await this.skillExecutor.execute({
@@ -54,7 +59,7 @@ export class AgentController {
         onObservation: ({ toolCallId, name, arguments: args, output }) =>
           this.memory.addMessage(userId, 'tool', output, { tool_call_id: toolCallId, name, arguments: args }),
       });
-      this.memory.addMessage(userId, 'assistant', answer);
+      this.memory.addMessage(userId, 'assistant', answer, skillName ? { skill: skillName } : undefined);
       return { text: answer, isError: false, isAudio: audioReply };
     } catch (error) {
       return { text: this.describeFailure(error), isError: true, isAudio: false };

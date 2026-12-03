@@ -104,22 +104,29 @@ class FileSkillSource:
         return [item.skill for item in self.load_files()]
 
 
+ROUTER_REPLY_EXCERPT = 600
+
+
 class SkillRouter:
     """
     "Passo zero": uma chamada barata ao LLM, só com nome e descrição das skills, para decidir qual
     skill (se alguma) deve ser injetada no AgentLoop.
+
+    Além da mensagem atual, recebe a skill da resposta anterior e um trecho dela: assim uma continuação
+    curta ("mitos sobre LLMs", "publique", "mais curto") segue na mesma skill em vez de cair em outra.
     """
 
     def __init__(self, provider: LlmProvider):
         self.provider = provider
 
-    def route(self, user_message: str, skills: list[SkillMetadata]) -> str | None:
+    def route(self, user_message: str, skills: list[SkillMetadata], previous_skill: str | None = None,
+              last_reply: str | None = None) -> str | None:
         if not skills:
             return None
         try:
             response = self.provider.chat(
                 [ChatMessage(role='system', content=self.build_prompt(skills)),
-                 ChatMessage(role='user', content=user_message)],
+                 ChatMessage(role='user', content=self.build_user_content(user_message, previous_skill, last_reply))],
                 temperature=0,
             )
         except Exception:
@@ -133,10 +140,32 @@ class SkillRouter:
         return '\n'.join([
             'Você é um roteador de intenções. Escolha no máximo UMA skill do catálogo que atenda à mensagem do usuário.',
             'Se nenhuma skill for claramente adequada (ex.: saudações, conversa casual, perguntas gerais), escolha null.',
+            'Quando houver <contexto>, use-o para entender continuações: se a mensagem atual responde a uma pergunta da '
+            'resposta anterior, traz um detalhe que faltava, pede ajuste ou confirma a ação (ex.: um tema solto, '
+            '"pode ser", "mais curto", "publique"), mantenha a skill da resposta anterior. Troque de skill só quando a '
+            'mensagem atual for claramente um pedido novo.',
             'Responda APENAS com JSON válido, sem texto adicional, exatamente neste formato:',
             '{"skillName": "<nome-da-skill>"} ou {"skillName": null}',
             '',
             f'Catálogo de skills: {json.dumps(catalog, ensure_ascii=False)}',
+        ])
+
+    @staticmethod
+    def build_user_content(user_message: str, previous_skill: str | None, last_reply: str | None) -> str:
+        """Sem resposta anterior, vai só a mensagem; com ela, vai junto o contexto da conversa."""
+        if not last_reply:
+            return user_message
+        excerpt = last_reply.strip()
+        if len(excerpt) > ROUTER_REPLY_EXCERPT:
+            excerpt = excerpt[:ROUTER_REPLY_EXCERPT] + '…'
+        return '\n'.join([
+            '<contexto>',
+            f'Skill usada na resposta anterior: {previous_skill or "nenhuma"}',
+            f'Resposta anterior do assistente: {excerpt}',
+            '</contexto>',
+            '',
+            'Mensagem atual do usuário:',
+            user_message,
         ])
 
     @staticmethod

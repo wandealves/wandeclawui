@@ -211,6 +211,10 @@ O agente usa as skills **ativas do banco**, relidas a cada mensagem. Um roteador
 provedor do roteador se definido) escolhe no máximo uma skill pela descrição, e as instruções dela entram no system
 prompt só naquela resposta.
 
+O roteador recebe a mensagem atual, um trecho da resposta anterior e a skill usada nela (gravada em
+`metadata['skill']`). Assim, uma continuação curta, como responder ao ângulo pedido para um post ou dizer "publique",
+segue na mesma skill em vez de cair em outra.
+
 | Comando | Direção | O que faz |
 |---------|---------|-----------|
 | `sync_skills` | arquivos → banco | Cria ou atualiza pelo nome. Não apaga skills nem muda o campo "ativa". |

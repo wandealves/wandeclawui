@@ -45,6 +45,23 @@ export class MemoryManager {
       : recent.slice(firstUser).map(({ role, content }) => ({ role, content }));
   }
 
+  /**
+   * Resposta anterior do assistente na conversa ativa e a skill usada nela (gravada em `metadata.skill`).
+   * O roteador usa isso para manter a skill quando a mensagem atual só continua o pedido.
+   */
+  getLastAssistantReply(userId: string): { content: string; skill: string | null } | null {
+    try {
+      const conversation = this.conversations.findActiveByUser(userId);
+      const last = conversation ? this.messages.findLast(conversation.id, 'assistant') : null;
+      if (!last) return null;
+      const skill = last.metadata?.skill;
+      return { content: last.content, skill: typeof skill === 'string' ? skill : null };
+    } catch (error) {
+      logger.error('Falha ao ler a resposta anterior', error);
+      return null;
+    }
+  }
+
   startNewConversation(userId: string): void {
     this.conversations.deactivateAllForUser(userId);
     this.conversations.create(userId, this.providerName);

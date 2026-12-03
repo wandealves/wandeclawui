@@ -139,7 +139,7 @@ class FakeService:
     def __init__(self, text):
         self.text = text
 
-    def reply(self, history, audio_reply=False, on_observation=None):
+    def reply(self, history, audio_reply=False, on_observation=None, previous_skill=None):
         return AgentReply(text=self.text, skill_name='post-linkedin')
 
 

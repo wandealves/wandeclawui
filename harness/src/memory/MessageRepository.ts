@@ -8,6 +8,11 @@ export interface StoredMessage {
   content: string;
 }
 
+export interface LastMessage {
+  content: string;
+  metadata: MessageMetadata | null;
+}
+
 export class MessageRepository {
   constructor(private readonly db: Database.Database) {}
 
@@ -15,6 +20,21 @@ export class MessageRepository {
     this.db
       .prepare('INSERT INTO messages (conversation_id, role, content, metadata) VALUES (?, ?, ?, ?)')
       .run(conversationId, role, content, metadata ? JSON.stringify(metadata) : null);
+  }
+
+  /** Última mensagem com o papel informado (ex.: a resposta anterior do assistente), com os metadados. */
+  findLast(conversationId: string, role: Role): LastMessage | null {
+    const row = this.db
+      .prepare('SELECT content, metadata FROM messages WHERE conversation_id = ? AND role = ? ORDER BY id DESC LIMIT 1')
+      .get(conversationId, role) as { content: string; metadata: string | null } | undefined;
+    if (!row) return null;
+    let metadata: MessageMetadata | null = null;
+    try {
+      metadata = row.metadata ? (JSON.parse(row.metadata) as MessageMetadata) : null;
+    } catch {
+      metadata = null;
+    }
+    return { content: row.content, metadata };
   }
 
   /** Últimas `limit` mensagens com os papéis informados, em ordem cronológica. */
