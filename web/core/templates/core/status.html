@@ -1,0 +1,26 @@
+{% extends 'conversations/base.html' %}
+{% block title %}Status · WandeClaw{% endblock %}
+{% block body %}
+<div class="app">
+  {% include 'conversations/_sidebar.html' %}
+  <main class="chat">
+    <header class="chat-header">{% include 'conversations/_menu_toggle.html' %}<h1>Status</h1></header>
+    <section class="messages">
+      <ul class="status-list">
+        {% for item in items %}
+        <li class="{% if item.ok %}ok{% else %}warn{% endif %}">
+          <span aria-hidden="true">{% if item.ok %}✅{% else %}⚠️{% endif %}</span>
+          <strong>{{ item.label }}</strong><span>{{ item.detail }}</span>
+        </li>
+        {% endfor %}
+        <li class="{% if last_backup %}ok{% else %}warn{% endif %}">
+          <span aria-hidden="true">{% if last_backup %}✅{% else %}⚠️{% endif %}</span>
+          <strong>Último backup</strong><span>{{ last_backup|default:'nenhum (rode manage.py db_maintenance)' }}</span>
+        </li>
+      </ul>
+      <p class="muted small">A configuração vem do <code>.env</code> da raiz do repositório. Depois de alterá-lo,
+        reinicie o servidor e o bot.</p>
+    </section>
+  </main>
+</div>
+{% endblock %}

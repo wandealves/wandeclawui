@@ -1,0 +1,5 @@
+<div class="msg assistant error">
+  <p>{{ text }}</p>
+  <button type="button" class="ghost" hx-post="{% url 'chat:respond' conversation.pk %}"
+          hx-target="closest .msg" hx-swap="outerHTML" hx-disabled-elt="this">Tentar de novo</button>
+</div>

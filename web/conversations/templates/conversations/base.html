@@ -1,0 +1,60 @@
+{% load static %}<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}WandeClaw{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'conversations/chat.css' %}">
+  <script src="{% static 'conversations/htmx.min.js' %}" defer></script>
+</head>
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+  <script>
+    // Aplica o menu recolhido antes de desenhar a página, para não piscar.
+    try { if (localStorage.getItem('wandeclaw.sidebar') === 'collapsed') document.body.classList.add('sidebar-collapsed'); } catch (e) {}
+  </script>
+  {% block body %}{% endblock %}
+  <div class="sidebar-backdrop" data-sidebar-close hidden></div>
+  <script>
+    // Menu: no computador recolhe e expande (lembrado neste navegador); no celular abre como gaveta.
+    (() => {
+      const mobile = window.matchMedia('(max-width: 720px)');
+      const body = document.body;
+      const backdrop = document.querySelector('.sidebar-backdrop');
+      const isOpen = () => mobile.matches ? body.classList.contains('sidebar-open') : !body.classList.contains('sidebar-collapsed');
+
+      function sync() {
+        const open = isOpen();
+        document.querySelectorAll('[data-sidebar-toggle]').forEach((button) => button.setAttribute('aria-expanded', String(open)));
+        const sidebar = document.getElementById('sidebar');
+        if (sidebar) sidebar.inert = !open;
+        backdrop.hidden = !(mobile.matches && open);
+      }
+      function setOpen(open) {
+        if (mobile.matches) {
+          body.classList.toggle('sidebar-open', open);
+        } else {
+          body.classList.toggle('sidebar-collapsed', !open);
+          try { localStorage.setItem('wandeclaw.sidebar', open ? 'expanded' : 'collapsed'); } catch (e) {}
+        }
+        sync();
+        if (open && mobile.matches) document.querySelector('#sidebar .new-chat')?.focus();
+      }
+
+      document.addEventListener('click', (event) => {
+        if (event.target.closest('[data-sidebar-toggle]')) setOpen(!isOpen());
+        else if (event.target.closest('[data-sidebar-close]')) setOpen(false);
+        // No celular, escolher um item do menu fecha a gaveta.
+        else if (mobile.matches && event.target.closest('#sidebar a')) body.classList.remove('sidebar-open');
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && mobile.matches && isOpen()) setOpen(false);
+        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'b') { event.preventDefault(); setOpen(!isOpen()); }
+      });
+      mobile.addEventListener('change', () => { body.classList.remove('sidebar-open'); sync(); });
+      // A barra lateral é trocada pelo htmx na primeira mensagem: reaplica o estado.
+      document.body.addEventListener('htmx:afterSettle', sync);
+      sync();
+    })();
+  </script>
+</body>
+</html>

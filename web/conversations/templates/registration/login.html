@@ -1,0 +1,16 @@
+{% extends 'conversations/base.html' %}
+{% block title %}Entrar · WandeClaw{% endblock %}
+{% block body %}
+<main class="login">
+  <form method="post" class="login-card">
+    {% csrf_token %}
+    <h1>WandeClaw</h1>
+    <p class="muted">Seu agente pessoal de IA.</p>
+    {% if form.errors %}<p class="error-text">Usuário ou senha incorretos.</p>{% endif %}
+    <label>Usuário <input name="username" autocomplete="username" autofocus required></label>
+    <label>Senha <input name="password" type="password" autocomplete="current-password" required></label>
+    <input type="hidden" name="next" value="{{ next }}">
+    <button type="submit">Entrar</button>
+  </form>
+</main>
+{% endblock %}

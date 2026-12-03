@@ -1,0 +1,118 @@
+{% extends 'conversations/base.html' %}
+{% block title %}{{ conversation.title|default:'Nova conversa' }} · WandeClaw{% endblock %}
+{% block body %}
+<div class="app">
+  {% include 'conversations/_sidebar.html' %}
+  <main class="chat">
+    <header class="chat-header">
+      {% include 'conversations/_menu_toggle.html' %}
+      <h1>{{ conversation.title|default:'Nova conversa' }}</h1>
+      {% if conversation %}
+      <form method="post" action="{% url 'chat:delete' conversation.pk %}"
+            onsubmit="return confirm('Excluir esta conversa?')">
+        {% csrf_token %}<button type="submit" class="ghost">Excluir</button>
+      </form>
+      {% endif %}
+    </header>
+
+    <section id="messages" class="messages" aria-live="polite">
+      {% if not messages %}
+      <div id="empty-state" class="empty">
+        <h2>Como posso ajudar?</h2>
+        <p class="muted">A skill certa é escolhida pelo conteúdo da mensagem. Exemplos:</p>
+        <ul>
+          <li>corrige esse parágrafo: nós vai no mercado</li>
+          <li>traduz pro inglês: bom dia, equipe</li>
+          <li>cria flashcards sobre fotossíntese</li>
+          <li>me explica o que é recursão</li>
+        </ul>
+      </div>
+      {% endif %}
+      {% for message in messages %}{% include 'conversations/_message.html' %}{% endfor %}
+      {% if awaiting_reply %}
+        {% include 'conversations/_error.html' with text='Esta mensagem ainda não tem resposta.' %}
+      {% endif %}
+    </section>
+
+    {% include 'conversations/_composer.html' %}
+  </main>
+</div>
+<script>
+  // Uma resposta por vez: com uma resposta pendente, o envio fica bloqueado.
+  document.body.addEventListener('htmx:beforeRequest', (event) => {
+    if (event.detail.elt.id === 'composer' && document.querySelector('#messages .pending')) event.preventDefault();
+  });
+  document.body.addEventListener('htmx:afterSwap', () => {
+    const messages = document.getElementById('messages');
+    messages.scrollTop = messages.scrollHeight;
+  });
+  document.addEventListener('keydown', (event) => {
+    // Enter envia; Shift+Enter quebra a linha.
+    if (event.target.matches('#composer textarea') && event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+      event.preventDefault();
+      event.target.form.requestSubmit();
+    }
+  });
+  const messages = document.getElementById('messages');
+  messages.scrollTop = messages.scrollHeight;
+
+  // Anexo e gravação. O composer é trocado (hx-swap-oob) na primeira mensagem, então tudo é delegado.
+  const composer = () => document.getElementById('composer');
+  function showAttachment(form) {
+    const file = form.querySelector('input[type=file]').files[0];
+    const box = form.querySelector('.attachment');
+    box.hidden = !file;
+    if (file) form.querySelector('.attachment-name').textContent =
+      (file.type.startsWith('audio/') ? '🎙️ ' : '📄 ') + file.name + ' (' + Math.ceil(file.size / 1024) + ' KB)';
+  }
+  document.addEventListener('change', (event) => {
+    const form = event.target.closest ? event.target.closest('#composer') : null;
+    if (form) showAttachment(form);
+  });
+  document.addEventListener('click', (event) => {
+    if (event.target.closest('.attachment-clear')) {
+      const form = composer();
+      form.querySelector('input[type=file]').value = '';
+      showAttachment(form);
+    }
+  });
+
+  let recorder = null;
+  document.addEventListener('click', async (event) => {
+    const button = event.target.closest('#composer .mic');
+    if (!button) return;
+    if (recorder) { recorder.stop(); return; }
+    if (!navigator.mediaDevices || !window.MediaRecorder) {
+      alert('Este navegador não permite gravar áudio aqui. Anexe um arquivo de áudio.');
+      return;
+    }
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch (error) {
+      alert('Sem acesso ao microfone. Verifique a permissão do navegador.');
+      return;
+    }
+    const chunks = [];
+    recorder = new MediaRecorder(stream);
+    recorder.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+    recorder.onstop = () => {
+      stream.getTracks().forEach((track) => track.stop());
+      button.setAttribute('aria-pressed', 'false');
+      const type = (recorder.mimeType || 'audio/webm').split(';')[0];
+      recorder = null;
+      if (!chunks.length) return;
+      const extension = { 'audio/ogg': 'ogg', 'audio/mp4': 'm4a', 'audio/webm': 'webm' }[type] || 'webm';
+      const file = new File(chunks, 'gravacao.' + extension, { type });
+      const form = composer();
+      const transfer = new DataTransfer();
+      transfer.items.add(file);
+      form.querySelector('input[type=file]').files = transfer.files;
+      showAttachment(form);
+      form.requestSubmit();
+    };
+    recorder.start();
+    button.setAttribute('aria-pressed', 'true');
+  });
+</script>
+{% endblock %}

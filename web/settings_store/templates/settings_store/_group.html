@@ -1,0 +1,45 @@
+{% load settings_tags %}
+<form class="settings-card" id="grupo-{{ group.slug }}" hx-post="{% url 'settings:save' group.slug %}"
+      hx-target="this" hx-swap="outerHTML" hx-disabled-elt="find button[type=submit]">
+  <h2>{{ group.title }}</h2>
+  <p class="muted small">{{ group.description }}</p>
+  {% for item in group.fields %}{% with state=states|get_item:item.key error=errors|get_item:item.key %}
+  <div class="setting{% if error %} has-error{% endif %}">
+    <div class="setting-head">
+      <label for="f-{{ item.key }}">{{ item.label }}</label>
+      <span class="source source-{{ state.source|slugify }}">{{ state.source }}</span>
+      {% if state.source == 'web' %}
+      <button type="button" class="link small-button" hx-post="{% url 'settings:reset' item.key %}"
+              hx-target="closest form" hx-swap="outerHTML">voltar ao .env</button>
+      {% endif %}
+    </div>
+    {% if item.kind == 'secret' %}
+      <input id="f-{{ item.key }}" name="{{ item.key }}" type="password" autocomplete="off"
+             placeholder="{% if state.value %}{{ state.masked }} — deixe em branco para manter{% else %}não definido{% endif %}">
+    {% elif item.kind == 'bool' %}
+      <label class="check"><input id="f-{{ item.key }}" name="{{ item.key }}" type="checkbox" value="true"
+             {% if state.value|lower == 'true' %}checked{% endif %}> ativado</label>
+    {% elif item.kind == 'choice' %}
+      <select id="f-{{ item.key }}" name="{{ item.key }}">
+        {% for value, label in item.choices %}<option value="{{ value }}"{% if value == state.value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    {% elif item.kind == 'multichoice' %}
+      <div class="multi" id="f-{{ item.key }}">
+        {% for value, label in item.choices %}
+        <label class="check"><input type="checkbox" name="{{ item.key }}" value="{{ value }}"
+               {% if value in state.selected %}checked{% endif %}> {{ label }}</label>
+        {% endfor %}
+      </div>
+    {% else %}
+      <input id="f-{{ item.key }}" name="{{ item.key }}" value="{% if error %}{{ values|get_item:item.key }}{% else %}{{ state.value }}{% endif %}"
+             {% if item.kind == 'int' %}inputmode="numeric"{% endif %} placeholder="{{ item.default }}">
+    {% endif %}
+    <small class="muted"><code>{{ item.key }}</code>{% if item.help %} · {{ item.help }}{% endif %}</small>
+    {% if error %}<small class="error-text">{{ error }}</small>{% endif %}
+  </div>
+  {% endwith %}{% endfor %}
+  <div class="settings-actions">
+    <button type="submit"><span class="idle">Salvar {{ group.title|lower }}</span><span class="busy">Salvando…</span></button>
+    {% if notice %}<span class="settings-notice{% if errors %} error-text{% endif %}" role="status">{{ notice }}</span>{% endif %}
+  </div>
+</form>
