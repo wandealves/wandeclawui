@@ -171,7 +171,8 @@ Alguns cuidados:
 - **Use aspas na `description`.** Com YAML inválido, a skill é ignorada sem aviso no log.
 - **Coloque tudo no `SKILL.md`.** Só o corpo desse arquivo vai para o prompt; `scripts/` e `references/` não são lidos.
 - **Faça descrições específicas.** Cada mensagem aciona no máximo uma skill.
-- **Entregue tudo em uma resposta.** O roteador vê só a mensagem atual, então um "continua" pode não reativar a skill.
+- **Entregue tudo em uma resposta.** O roteador vê a mensagem atual, a resposta anterior e a skill usada nela, então
+  uma continuação curta ("mais curto", "publique") tende a manter a skill, mas a decisão ainda é do LLM.
 - **Lembre que skill não executa nada sozinha.** Ela só adiciona instruções; o que o agente consegue fazer depende das
   ferramentas do provedor.
 

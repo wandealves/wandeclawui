@@ -66,7 +66,7 @@ class StoreTests(TestCase):
 
 
 class FakeService:
-    def reply(self, history, audio_reply=False, on_observation=None):
+    def reply(self, history, audio_reply=False, on_observation=None, previous_skill=None):
         return AgentReply(text='ok')
 
 

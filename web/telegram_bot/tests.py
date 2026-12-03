@@ -27,7 +27,7 @@ class FakeService:
         self.reply_value = AgentReply(text=text, is_error=is_error)
         self.histories = []
 
-    def reply(self, history, audio_reply=False, on_observation=None):
+    def reply(self, history, audio_reply=False, on_observation=None, previous_skill=None):
         self.histories.append(history)
         return self.reply_value
 

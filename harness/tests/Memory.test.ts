@@ -40,3 +40,14 @@ test('observações de tool são persistidas mas ficam fora da janela de context
   assert.equal(JSON.parse(rows[0].metadata).name, 'get_current_datetime');
   assert.equal(JSON.parse(rows[1].metadata).requires_audio_reply, true);
 });
+
+test('resposta anterior do assistente vem com a skill gravada nos metadados', () => {
+  assert.equal(memory.getLastAssistantReply('sem-conversa'), null);
+  memory.addMessage('55', 'user', 'faça um post sobre LLM');
+  memory.addMessage('55', 'assistant', 'Qual é o ângulo?', { skill: 'post-linkedin' });
+  memory.addMessage('55', 'user', 'mitos sobre LLMs');
+  assert.deepEqual(memory.getLastAssistantReply('55'), { content: 'Qual é o ângulo?', skill: 'post-linkedin' });
+
+  memory.addMessage('55', 'assistant', 'Resposta sem skill');
+  assert.deepEqual(memory.getLastAssistantReply('55'), { content: 'Resposta sem skill', skill: null });
+});

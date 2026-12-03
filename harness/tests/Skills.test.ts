@@ -51,3 +51,35 @@ test('router: parse de decisão com fallback para null', () => {
   assert.equal(SkillRouter.parseDecision('não é json', skills), null);
   assert.equal(SkillRouter.parseDecision(null, skills), null);
 });
+
+test('router: primeira mensagem vai sem contexto; continuação leva a skill e a resposta anterior', async () => {
+  const calls: Array<Array<{ role: string; content: string | null }>> = [];
+  const provider = {
+    name: 'fixo',
+    async chat(messages: Array<{ role: string; content: string | null }>) {
+      calls.push(messages);
+      return { content: '{"skillName": "post-linkedin"}' };
+    },
+  };
+  const skills = [{ name: 'post-linkedin', description: 'Posts', content: '' }];
+  const router = new SkillRouter(provider as never);
+
+  await router.route('faça um post sobre LLM', skills);
+  assert.equal(calls[0][1].content, 'faça um post sobre LLM');
+
+  const chosen = await router.route('mitos e expectativas sobre LLMs', skills, {
+    previousSkill: 'post-linkedin',
+    lastReply: 'Preciso de um detalhe: qual é o ângulo?',
+  });
+  assert.equal(chosen, 'post-linkedin');
+  assert.match(calls[1][0].content ?? '', /mantenha a skill da resposta anterior/);
+  assert.match(calls[1][1].content ?? '', /Skill usada na resposta anterior: post-linkedin/);
+  assert.match(calls[1][1].content ?? '', /qual é o ângulo\?/);
+  assert.match(calls[1][1].content ?? '', /Mensagem atual do usuário:\nmitos e expectativas sobre LLMs$/);
+});
+
+test('router: trecho da resposta anterior é limitado', () => {
+  const content = SkillRouter.buildUserContent('publique', { lastReply: 'x'.repeat(5000) });
+  assert.match(content, /Skill usada na resposta anterior: nenhuma/);
+  assert.ok(content.length < 800);
+});

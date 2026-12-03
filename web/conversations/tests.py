@@ -103,9 +103,11 @@ class FakeService:
         self.reply_value = reply or AgentReply(text='Hello <b>team</b>\n<arquivo nome="a.md">\n# A\n</arquivo>',
                                                skill_name='tradutor')
         self.histories = []
+        self.previous_skills = []
 
-    def reply(self, history, audio_reply=False, on_observation=None):
+    def reply(self, history, audio_reply=False, on_observation=None, previous_skill=None):
         self.histories.append(history)
+        self.previous_skills.append(previous_skill)
         if on_observation and not self.reply_value.is_error:
             on_observation(ToolObservation('c1', 'get_current_datetime', '{}', '{"iso": "x"}'))
         return self.reply_value
@@ -145,6 +147,12 @@ class ChatViewTests(TestCase):
         # Segundo clique não chama o agente de novo.
         self.client.post(reverse('chat:respond', args=[conversation.pk]))
         self.assertEqual(len(self.service.histories), 1)
+        self.assertEqual(self.service.previous_skills, [None])
+
+        # Na mensagem seguinte, a skill da resposta anterior vai junto para o roteador.
+        self.client.post(reverse('chat:send', args=[conversation.pk]), {'text': 'agora em espanhol'})
+        self.client.post(reverse('chat:respond', args=[conversation.pk]))
+        self.assertEqual(self.service.previous_skills, [None, 'tradutor'])
 
         assistant = conversation.messages.last()
         download = self.client.get(reverse('chat:file', args=[conversation.pk, assistant.pk, 0]))

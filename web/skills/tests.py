@@ -123,8 +123,28 @@ class AgentServiceTests(SimpleTestCase):
         reply = self.make_service(router, brain).reply(history)
 
         self.assertEqual((reply.text, reply.skill_name, reply.is_error), ('Good morning', 'tradutor', False))
-        self.assertEqual(router.calls[0]['messages'][1].content, 'traduz: bom dia')
+        routed = router.calls[0]['messages'][1].content
+        self.assertTrue(routed.endswith('Mensagem atual do usuário:\ntraduz: bom dia'))
+        self.assertIn('Resposta anterior do assistente: olá', routed)
         self.assertIn('<skill>\nTraduza fielmente.\n</skill>', brain.calls[0]['messages'][0].content)
+
+    def test_primeira_mensagem_vai_sem_contexto(self):
+        router, brain = FixedProvider('{"skillName": null}'), FixedProvider('Oi!')
+        self.make_service(router, brain).reply([ChatMessage(role='user', content='oi')])
+        self.assertEqual(router.calls[0]['messages'][1].content, 'oi')
+
+    def test_continuacao_leva_a_skill_e_a_resposta_anterior_ao_roteador(self):
+        # Caso real: o post do LinkedIn em duas mensagens ("faça um post..." → pergunta o ângulo → "mitos...").
+        router, brain = FixedProvider('{"skillName": "tradutor"}'), FixedProvider('ok')
+        history = [ChatMessage(role='user', content='faça uma publicação no linkedin sobre LLM'),
+                   ChatMessage(role='assistant', content='Preciso de um detalhe: qual é o ângulo?'),
+                   ChatMessage(role='user', content='mitos e expectativas sobre LLMs')]
+        self.make_service(router, brain).reply(history, previous_skill='post-linkedin')
+        system, user = router.calls[0]['messages'][0].content, router.calls[0]['messages'][1].content
+        self.assertIn('mantenha a skill da resposta anterior', system)
+        self.assertIn('Skill usada na resposta anterior: post-linkedin', user)
+        self.assertIn('qual é o ângulo?', user)
+
 
     def test_erro_do_llm_vira_resposta_de_erro_segura(self):
         service = self.make_service(FixedProvider('{"skillName": null}'),
@@ -133,6 +153,14 @@ class AgentServiceTests(SimpleTestCase):
             reply = service.reply([ChatMessage(role='user', content='oi')])
         self.assertTrue(reply.is_error)
         self.assertEqual(reply.text, 'API Provider fixo falhou. Tente novamente em instantes.')
+
+
+
+class RouterContextTests(SimpleTestCase):
+    def test_trecho_da_resposta_anterior_e_limitado(self):
+        content = SkillRouter.build_user_content('publique', None, 'x' * 5000)
+        self.assertIn('Skill usada na resposta anterior: nenhuma', content)
+        self.assertLess(len(content), 800)
 
 
 class SkillSyncTests(TestCase):

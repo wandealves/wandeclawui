@@ -72,9 +72,12 @@ def answer(conversation: Conversation) -> tuple[Message | None, AgentReply]:
 
     last_user = conversation.messages.filter(role=Message.Role.USER).order_by('-id').first()
     audio_reply = bool(last_user and (last_user.metadata or {}).get('requires_audio_reply'))
+    # Skill da resposta anterior: o roteador a mantém quando a mensagem atual só continua o pedido.
+    previous = conversation.messages.filter(role=Message.Role.ASSISTANT).order_by('-id').first()
     reply = service.reply(
         context_window(conversation, config.memory_window_size),
         audio_reply=audio_reply,
+        previous_skill=previous.skill_name if previous else None,
         on_observation=lambda obs: add_message(conversation, Message.Role.TOOL, obs.output, {
             'tool_call_id': obs.tool_call_id, 'name': obs.name, 'arguments': obs.arguments,
         }),
