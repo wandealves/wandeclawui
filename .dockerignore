@@ -1,0 +1,16 @@
+# Só web/ e .agents/skills entram na imagem.
+.git
+.env
+**/.venv
+**/__pycache__
+**/*.pyc
+**/staticfiles
+**/*.sqlite3
+web/data
+data
+tmp
+workspace
+harness
+conhecimento
+docs
+specs

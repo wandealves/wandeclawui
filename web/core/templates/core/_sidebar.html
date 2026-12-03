@@ -15,7 +15,7 @@
     <p class="sidebar-label mb-0 mt-2">Conversas</p>
     <div class="conversation-list list-group list-group-flush flex-grow-1 overflow-auto">
       {% for item in conversations %}
-      <a class="list-group-item list-group-item-action bg-transparent border-0 rounded{% if item.pk == conversation.pk %} active{% endif %}"
+      <a class="list-group-item list-group-item-action border-0 rounded{% if item.pk == conversation.pk %} active{% else %} bg-transparent{% endif %}"
          href="{% url 'chat:detail' item.pk %}"{% if item.pk == conversation.pk %} aria-current="page"{% endif %}>
         <span class="d-block text-truncate">{{ item.title|default:'Sem título' }}</span>
         <small class="opacity-75">{{ item.updated_at|date:'d/m H:i' }}</small></a>

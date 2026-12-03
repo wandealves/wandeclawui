@@ -21,7 +21,7 @@ def _figura_html(figura, incluir_plotlyjs=False):
         paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)',
     )
     return plot(figura, output_type='div', include_plotlyjs='cdn' if incluir_plotlyjs else False,
-                config={'displaylogo': False, 'responsive': True})
+                config={'displayModeBar': False, 'responsive': True})
 
 
 @login_required

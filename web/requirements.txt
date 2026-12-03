@@ -9,3 +9,6 @@ PyYAML>=6,<7
 pypdf>=5,<7
 python-telegram-bot>=22,<23
 cryptography>=44
+# Produção (Docker): servidor WSGI e arquivos estáticos sem DEBUG.
+gunicorn>=23
+whitenoise>=6.8
