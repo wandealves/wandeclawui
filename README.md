@@ -16,6 +16,7 @@ O repositório tem duas partes, que compartilham o mesmo `.env`, as skills e a p
 ├── harness/          # agente em Node/TypeScript (src/, tests/, package.json)
 ├── web/              # aplicação Django (manage.py, apps, templates, requirements.txt, Dockerfile)
 ├── docker-compose.yml  # sobe a web (e, opcionalmente, o bot do Telegram) em Docker
+├── render.yaml         # publica a web no Render (plano gratuito)
 ├── .agents/skills/   # skills usadas pelas duas partes
 ├── specs/            # especificações do agente
 ├── docs/             # roteiro da apresentação
@@ -338,7 +339,8 @@ python3 -m venv .venv
 ```
 
 Com Docker, na raiz: `docker compose up -d --build` sobe o site em <http://localhost:8000/> (detalhes em
-[Rodar com Docker](web/README.md#rodar-com-docker)).
+[Rodar com Docker](web/README.md#rodar-com-docker)). Para uma demonstração pública gratuita, o `render.yaml` publica no
+Render (veja [Publicar no Render](web/README.md#publicar-no-render-gratuito)).
 
 Antes de salvar API keys pela web, defina um `DJANGO_SECRET_KEY` próprio no `.env`. O passo a passo completo,
 inclusive a importação do histórico do harness, está em [`web/README.md`](web/README.md). Não rode o bot do harness e

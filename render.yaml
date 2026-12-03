@@ -1,0 +1,38 @@
+# Blueprint do Render: publica a versão web (Django) no plano gratuito usando web/Dockerfile.
+# No painel do Render: New → Blueprint → escolha este repositório. Os valores marcados com sync: false são
+# pedidos na tela de criação (chaves de API e dados do administrador) e nunca ficam no repositório.
+#
+# Limites do plano Free: o serviço dorme após 15 min sem acesso (acorda em ~1 min) e o disco não persiste,
+# então o SQLite é recriado a cada início. O entrypoint refaz as migrações, importa as skills e cria o admin.
+services:
+  - type: web
+    name: wandeclaw-web
+    runtime: docker
+    plan: free
+    dockerfilePath: ./web/Dockerfile
+    dockerContext: .
+    healthCheckPath: /entrar/
+    autoDeploy: true
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "0"
+      # 512 MB de memória no plano Free: um processo basta para a demonstração.
+      - key: WEB_CONCURRENCY
+        value: "1"
+      - key: SYNC_SKILLS
+        value: auto
+      - key: DJANGO_SUPERUSER_USERNAME
+        sync: false
+      - key: DJANGO_SUPERUSER_EMAIL
+        sync: false
+      - key: DJANGO_SUPERUSER_PASSWORD
+        sync: false
+      # Provedor de LLM por API (Claude Code e OpenCode não existem no container). Ex.: gemini, deepseek ou groq.
+      - key: LLM_PROVIDER
+        value: gemini
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: LLM_TIMEOUT_MS
+        value: "120000"
