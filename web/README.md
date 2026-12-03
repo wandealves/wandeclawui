@@ -84,6 +84,51 @@ das API keys salvas pela web, então defina antes de salvar segredos.
 Abra <http://127.0.0.1:8000/> e entre com o superusuário, ou crie uma conta comum em **Criar conta**. Se ainda não houver provedor no `.env`, configure em
 **Configurações** e use **Testar** para conferir. O admin fica em <http://127.0.0.1:8000/admin/>.
 
+## Rodar com Docker
+
+O `web/Dockerfile` e o `docker-compose.yml` da raiz sobem a aplicação com **gunicorn**, arquivos estáticos pelo
+**WhiteNoise** e `DEBUG=0`. Rode os comandos na **raiz do repositório**.
+
+```bash
+cp .env.example .env                 # se ainda não existir; defina DJANGO_SECRET_KEY e um provedor de LLM
+docker compose up -d --build         # http://localhost:8000/
+docker compose logs -f web
+docker compose down
+```
+
+Ao iniciar, o container aplica as migrações e importa as skills de `.agents/skills` se o banco ainda não tiver
+nenhuma. Depois é só abrir o site e clicar em **Criar conta**.
+
+| Variável (no `.env` ou no ambiente) | Para que serve |
+|-------------------------------------|----------------|
+| `DJANGO_SECRET_KEY` | Obrigatória: sessões e criptografia das chaves salvas pela web |
+| `DJANGO_SUPERUSER_USERNAME`, `DJANGO_SUPERUSER_PASSWORD`, `DJANGO_SUPERUSER_EMAIL` | Criam o administrador no primeiro início |
+| `WEB_PORT` | Porta no host (padrão `8000`) |
+| `DOCKER_DEBUG` | `1` liga o modo debug no container (padrão `0`) |
+| `DJANGO_ALLOWED_HOSTS` / `DJANGO_CSRF_TRUSTED_ORIGINS` | Ajuste ao publicar em outro endereço ou porta (ex.: `https://meu-dominio`) |
+| `SYNC_SKILLS` | `auto` (padrão), `1` importa sempre, `0` nunca |
+| `WITH_VOICE` | `1` no build instala ffmpeg, Whisper e edge-tts (imagem bem maior) |
+
+O que fica fora do container, montado do repositório:
+
+| Pasta | Conteúdo |
+|-------|----------|
+| `web/data` | Banco do Django, backups e áudios: o mesmo de quando você roda sem Docker |
+| `.agents/skills` | Skills (importadas e exportadas pelo admin) |
+| `data` | Banco do harness em Node, para o `import_wandeclaw_db` |
+| `workspace` | Pasta de trabalho das ferramentas do agente |
+
+O bot do Telegram é um serviço opcional, com o mesmo banco:
+
+```bash
+docker compose --profile telegram up -d --build
+```
+
+Não rode ao mesmo tempo o bot do harness em Node, nem outro `telegram_bot`.
+
+Limites da imagem: os provedores por API (Gemini, DeepSeek, Groq) funcionam; **Claude Code e OpenCode não**, porque as
+CLIs e o login delas não estão no container. Sem `WITH_VOICE=1`, a transcrição e a resposta em voz ficam desligadas.
+
 ## Contas de usuário
 
 | Página | O que faz |

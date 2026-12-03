@@ -1,0 +1,51 @@
+# WandeClaw Web em Docker.
+#   docker compose up -d --build                      → site em http://localhost:8000/
+#   docker compose --profile telegram up -d --build   → site + bot do Telegram
+# A configuração vem do .env da raiz (copie de .env.example e defina DJANGO_SECRET_KEY).
+
+x-app: &app
+  build:
+    context: .
+    dockerfile: web/Dockerfile
+    args:
+      WITH_VOICE: ${WITH_VOICE:-0}
+      UID: ${UID:-1000}
+      GID: ${GID:-1000}
+  image: wandeclaw-web
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    DJANGO_DEBUG: ${DOCKER_DEBUG:-0}
+    DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1}
+    DJANGO_CSRF_TRUSTED_ORIGINS: ${DJANGO_CSRF_TRUSTED_ORIGINS:-http://localhost:8000,http://127.0.0.1:8000}
+  volumes:
+    # Banco do Django, backups e áudios: o mesmo web/data usado fora do Docker.
+    - ./web/data:/app/web/data
+    # Skills compartilhadas (sync_skills e a exportação do admin gravam aqui).
+    - ./.agents/skills:/app/.agents/skills
+    # Banco do harness em Node (import_wandeclaw_db) e pasta de trabalho das ferramentas do agente.
+    - ./data:/app/data
+    - ./workspace:/app/workspace
+  restart: unless-stopped
+
+services:
+  web:
+    <<: *app
+    ports:
+      - "${WEB_PORT:-8000}:8000"
+
+  telegram:
+    <<: *app
+    profiles: ["telegram"]
+    command: ["python", "manage.py", "telegram_bot"]
+    environment:
+      DJANGO_DEBUG: ${DOCKER_DEBUG:-0}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1}
+      # As migrações ficam com o serviço web.
+      SKIP_MIGRATE: "1"
+    healthcheck:
+      disable: true
+    depends_on:
+      web:
+        condition: service_healthy

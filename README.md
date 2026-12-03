@@ -14,7 +14,8 @@ O repositório tem duas partes, que compartilham o mesmo `.env`, as skills e a p
 ```text
 .
 ├── harness/          # agente em Node/TypeScript (src/, tests/, package.json)
-├── web/              # aplicação Django (manage.py, apps, templates, requirements.txt)
+├── web/              # aplicação Django (manage.py, apps, templates, requirements.txt, Dockerfile)
+├── docker-compose.yml  # sobe a web (e, opcionalmente, o bot do Telegram) em Docker
 ├── .agents/skills/   # skills usadas pelas duas partes
 ├── specs/            # especificações do agente
 ├── docs/             # roteiro da apresentação
@@ -335,6 +336,9 @@ python3 -m venv .venv
 .venv/bin/python manage.py sync_skills
 .venv/bin/python manage.py runserver        # http://127.0.0.1:8000/
 ```
+
+Com Docker, na raiz: `docker compose up -d --build` sobe o site em <http://localhost:8000/> (detalhes em
+[Rodar com Docker](web/README.md#rodar-com-docker)).
 
 Antes de salvar API keys pela web, defina um `DJANGO_SECRET_KEY` próprio no `.env`. O passo a passo completo,
 inclusive a importação do histórico do harness, está em [`web/README.md`](web/README.md). Não rode o bot do harness e
