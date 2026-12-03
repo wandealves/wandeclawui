@@ -45,7 +45,7 @@ O sistema adota um estilo **Monolito Modular com Sistema de Plugins**.
 
 ```mermaid
 graph TB
-    User([👤 Usuário Sandeco])
+    User([👤 Usuário wandeco])
     Telegram[📱 Telegram Client]
     System[🏗️ WandesonClaw Engine]
     LLM[🧠 LLM APIs - Gemini/DeepSeek]
